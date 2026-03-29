@@ -2303,7 +2303,7 @@ details[open] > summary::after { content: '▾'; }
             <strong>Printing a billing summary.</strong> Open a matter → Time &amp; Billing tab → View Billing Summary, then press <span class="kbd">Ctrl</span>+<span class="kbd">P</span> (Windows) or <span class="kbd">⌘</span>+<span class="kbd">P</span> (Mac). Choose <em>Save as PDF</em> in the printer dialogue to create a PDF file.
           </div>
           <div class="help-tip">
-            <strong>Backing up your data.</strong> Your data is stored in this browser on this device only. To back it up, use your browser's developer tools to export localStorage, or note that clearing your browser data will erase it.
+            <strong>Backing up your data.</strong> Your data is stored in this browser's built-in database (IndexedDB) on this device only. To back it up, use the Export function in Data &amp; Settings, or note that clearing your browser data will erase it.
           </div>
         </div>
       </div>
@@ -2328,7 +2328,7 @@ details[open] > summary::after { content: '▾'; }
           </div>
           <div>
             <div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--clr-text-muted);">
-              <span>Browser localStorage used by this app</span>
+              <span>Browser IndexedDB used by this app</span>
               <span id="settings-storage-pct">—</span>
             </div>
             <div class="storage-bar-wrap">
@@ -2391,16 +2391,11 @@ details[open] > summary::after { content: '▾'; }
 'use strict';
 
 /* ---------------------------------------------------------------
-   0.  localStorage AVAILABILITY CHECK
+   0.  IndexedDB AVAILABILITY CHECK
        Runs immediately — before the rest of the app boots.
    --------------------------------------------------------------- */
 (function checkStorage() {
-  try {
-    const _t = '__cm_test__';
-    localStorage.setItem(_t, '1');
-    localStorage.removeItem(_t);
-  } catch(e) {
-    // Show a persistent warning banner at the top of the page
+  if (!window.indexedDB) {
     document.addEventListener('DOMContentLoaded', function() {
       const banner = document.createElement('div');
       banner.setAttribute('role', 'alert');
@@ -2410,27 +2405,77 @@ details[open] > summary::after { content: '▾'; }
         'font-size:.875rem;font-weight:600;text-align:center',
         'box-shadow:0 2px 6px rgba(0,0,0,.3)'
       ].join(';');
-      banner.textContent = '⚠ Browser storage is unavailable — data cannot be saved in this session. '
-        + 'Please check your privacy settings or use a different browser to enable localStorage.';
+      banner.textContent = '⚠ Browser database (IndexedDB) is unavailable — data cannot be saved in this session. '
+        + 'Please check your privacy settings or use a different browser to enable IndexedDB.';
       document.body.prepend(banner);
     });
   }
 })();
 
 /* ---------------------------------------------------------------
-   1.  localStorage UTILITY FUNCTIONS
+   1.  IndexedDB STORE MODULE
        Used by all modules. All persistence goes through here.
+       Reads are served from an in-memory cache (synchronous API
+       preserved). Writes update the cache and persist to IndexedDB.
    --------------------------------------------------------------- */
 const Store = (function() {
-  const PREFIX = 'cm_';
+  const DB_NAME    = 'case_manager_db';
+  const DB_VERSION = 1;
+  const STORE_NAME = 'data';
 
   // Known data keys for this application
   // NOTE: Documents are stored under 'docs' and Communications under 'comms' throughout the app.
   const DATA_KEYS = ['matters', 'docs', 'timeentries', 'comms', 'courtdates'];
 
-  function _key(name) { return PREFIX + name; }
+  // In-memory cache — populated from IndexedDB on init, kept in sync on writes
+  const _cache = {};
+  let _db = null;
 
-  /** Show the storage quota warning toast */
+  /** Open (or create) the IndexedDB database and load all data into cache.
+   *  Returns a Promise that resolves when the app is ready to use. */
+  function initDB() {
+    return new Promise(function(resolve) {
+      if (!window.indexedDB) {
+        resolve(); // no IndexedDB — app works cache-only (data lost on reload)
+        return;
+      }
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+
+      req.onupgradeneeded = function(event) {
+        const db = event.target.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          db.createObjectStore(STORE_NAME, { keyPath: 'name' });
+        }
+      };
+
+      req.onsuccess = function(event) {
+        _db = event.target.result;
+        // Load all known keys into the in-memory cache
+        const tx = _db.transaction(STORE_NAME, 'readonly');
+        const store = tx.objectStore(STORE_NAME);
+        let pending = DATA_KEYS.length;
+        DATA_KEYS.forEach(function(key) {
+          const getReq = store.get(key);
+          getReq.onsuccess = function() {
+            _cache[key] = (getReq.result && Array.isArray(getReq.result.value))
+              ? getReq.result.value : [];
+            if (--pending === 0) resolve();
+          };
+          getReq.onerror = function() {
+            _cache[key] = [];
+            if (--pending === 0) resolve();
+          };
+        });
+      };
+
+      req.onerror = function() {
+        console.warn('[Store] IndexedDB open failed:', req.error);
+        resolve(); // graceful degradation — app works with empty in-memory state
+      };
+    });
+  }
+
+  /** Show the storage warning toast */
   function _showQuotaToast(msg) {
     const toast = document.getElementById('storage-toast');
     if (!toast) return;
@@ -2440,63 +2485,58 @@ const Store = (function() {
     toast._hideTimer = setTimeout(() => toast.classList.remove('visible'), 8000);
   }
 
-  /** Read a value; returns parsed JSON or defaultVal if absent/corrupt.
-   *  Falls back to defaultVal on any parse error — never throws. */
+  /** Read a value from the in-memory cache; returns defaultVal if absent.
+   *  Never throws. */
   function get(name, defaultVal) {
     const fallback = defaultVal !== undefined ? defaultVal : null;
-    try {
-      const raw = localStorage.getItem(_key(name));
-      if (raw === null) return fallback;
-      const parsed = JSON.parse(raw);
-      // Sanity-check: if caller expects array, ensure we return array
-      if (Array.isArray(fallback) && !Array.isArray(parsed)) {
-        console.warn('[Store] expected array for', name, '— returning []');
-        return [];
-      }
-      return parsed;
-    } catch(e) {
-      console.warn('[Store] read/parse error for', name, e);
-      return fallback;
+    const cached = _cache[name];
+    if (cached === undefined || cached === null) return fallback;
+    if (Array.isArray(fallback) && !Array.isArray(cached)) {
+      console.warn('[Store] expected array for', name, '— returning []');
+      return [];
     }
+    return cached;
   }
 
-  /** Write a value (serialised to JSON).
-   *  Detects QuotaExceededError and shows a user-facing warning. */
+  /** Write a value to the in-memory cache and persist to IndexedDB. */
   function set(name, value) {
+    _cache[name] = value;
+    if (!_db) return true; // cache-only when DB not yet open
     try {
-      localStorage.setItem(_key(name), JSON.stringify(value));
-      return true;
-    } catch(e) {
-      console.error('[Store] write error for', name, e);
-      // Detect storage quota errors across all browsers
-      const isQuota = (
-        e instanceof DOMException && (
-          e.code === 22 ||                    // Chrome/Safari legacy
-          e.code === 1014 ||                  // Firefox NS_ERROR_DOM_QUOTA_REACHED
-          e.name === 'QuotaExceededError' ||
-          e.name === 'NS_ERROR_DOM_QUOTA_REACHED'
-        )
-      );
-      if (isQuota) {
+      const tx = _db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put({ name: name, value: value });
+      tx.onerror = function() {
+        console.error('[Store] write error for', name, tx.error);
         _showQuotaToast(
-          'Browser storage quota exceeded. The last change to "' + name +
-          '" could not be saved. Please export a backup and consider clearing old data.'
+          'Database write error. The last change to "' + name +
+          '" could not be saved. Please export a backup.'
         );
-      }
-      return false;
+      };
+    } catch(e) {
+      console.error('[Store] set exception for', name, e);
     }
+    return true;
   }
 
   /** Remove a single key */
   function remove(name) {
-    try { localStorage.removeItem(_key(name)); } catch(e) {}
+    delete _cache[name];
+    if (!_db) return;
+    try {
+      const tx = _db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).delete(name);
+    } catch(e) {}
   }
 
-  /** Remove all keys belonging to this app (prefix-matched) */
+  /** Remove all app data keys */
   function clearAll() {
-    Object.keys(localStorage)
-      .filter(k => k.startsWith(PREFIX))
-      .forEach(k => localStorage.removeItem(k));
+    DATA_KEYS.forEach(function(k) { _cache[k] = []; });
+    if (!_db) return;
+    try {
+      const tx = _db.transaction(STORE_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_NAME);
+      DATA_KEYS.forEach(function(k) { store.delete(k); });
+    } catch(e) {}
   }
 
   /** Convenience: get an array, default [] */
@@ -2555,33 +2595,28 @@ const Store = (function() {
     }
     // Write each key; collect counts
     const counts = {};
-    let writeOk = true;
     DATA_KEYS.forEach(k => {
       const arr = Array.isArray(payload[k]) ? payload[k] : [];
       counts[k] = arr.length;
-      if (!set(k, arr)) writeOk = false;
+      set(k, arr);
     });
-    if (!writeOk) {
-      return { ok: false, error: 'Storage quota exceeded during import. Partial data may have been written.' };
-    }
     return { ok: true, counts };
   }
 
-  /** Estimate bytes used by this app's keys in localStorage */
+  /** Estimate bytes used by this app's data (from in-memory cache) */
   function estimateUsedBytes() {
     let bytes = 0;
     try {
-      Object.keys(localStorage)
-        .filter(k => k.startsWith(PREFIX))
-        .forEach(k => {
-          const v = localStorage.getItem(k) || '';
-          bytes += (k.length + v.length) * 2; // UTF-16 chars = 2 bytes each
-        });
+      DATA_KEYS.forEach(function(k) {
+        const v = JSON.stringify(_cache[k] || []);
+        bytes += (k.length + v.length) * 2; // UTF-16 chars ≈ 2 bytes each
+      });
     } catch(e) {}
     return bytes;
   }
 
   return {
+    initDB,
     get, set, remove, clearAll,
     getArray, pushToArray, updateInArray, removeFromArray, findInArray,
     exportAll, importAll, estimateUsedBytes,
@@ -2858,7 +2893,7 @@ function renderSettings() {
 
   // --- Storage usage bar ---
   const usedBytes = Store.estimateUsedBytes();
-  const QUOTA_ESTIMATE = 5 * 1024 * 1024; // 5 MB typical localStorage quota
+  const QUOTA_ESTIMATE = 50 * 1024 * 1024; // 50 MB conservative IndexedDB estimate
   const pct = Math.min(100, Math.round((usedBytes / QUOTA_ESTIMATE) * 100));
   const usedKB = (usedBytes / 1024).toFixed(1);
 
@@ -2866,7 +2901,7 @@ function renderSettings() {
   const barEl  = document.getElementById('settings-storage-bar');
   const noteEl = document.getElementById('settings-storage-note');
 
-  if (pctEl)  pctEl.textContent  = `${usedKB} KB used (~${pct}% of 5 MB)`;
+  if (pctEl)  pctEl.textContent  = `${usedKB} KB used (~${pct}% of 50 MB)`;
   if (barEl) {
     barEl.style.width = pct + '%';
     barEl.className   = 'storage-bar-fill' +
@@ -3943,7 +3978,10 @@ function deleteCd(id) {
 /* ---------------------------------------------------------------
    10.  EVENT LISTENERS  (wired once on DOMContentLoaded)
    --------------------------------------------------------------- */
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', async function() {
+
+  /* --- Initialise database and load persisted data --- */
+  await Store.initDB();
 
   /* --- Sidebar nav --- */
   document.querySelectorAll('.nav-item').forEach(btn => {
