@@ -1,0 +1,240 @@
+{
+  "artifact_type": "prd",
+  "version": "1.0",
+  "title": "Small Law Firm Case Manager \u2013 \"Clio-lite for Irish Solicitors\"",
+  "overview": "A fully self-contained, single-file HTML/CSS/JS web application designed for small Irish law firms. The tool provides five integrated modules \u2014 matter (case) tracking, document management, time tracking and billing, client communication logs, and court date/deadline tracking \u2014 all persisted via browser localStorage with no backend, database, or authentication required. The application must be openable as a static file at any sub-path URL, use only relative asset references, and be usable by a non-technical solicitor within five minutes of opening the file.",
+  "objectives": [
+    "Deliver a fully self-contained single-page HTML/CSS/JS application requiring no backend server, database, or authentication infrastructure.",
+    "Implement end-to-end matter (case) tracking so solicitors can create, update, and close matters with associated metadata including client name, case type, status, and assigned fee earner.",
+    "Provide document management enabling solicitors to attach file references, record document versions, and add notes against individual matters (metadata only; no binary storage).",
+    "Deliver integrated time tracking and billing so fee earners can log time entries against matters and produce formatted billing summaries suitable for client invoicing.",
+    "Include a per-matter client communication log recording calls, emails, letters, and meeting notes in chronological order.",
+    "Implement a court date and deadline tracker surfacing upcoming hearings, filing deadlines, and statutory time limits in a clear list or calendar view.",
+    "Persist all data to browser localStorage so the application retains state across page reloads and browser restarts.",
+    "Ensure the application renders and functions correctly when served from any sub-path URL using only relative asset references.",
+    "Embed clear, contextual usage instructions directly within the page covering all five core modules.",
+    "Use Irish legal terminology and workflow conventions throughout the UI (e.g. 'matter', 'solicitor', 'counsel', 'court sitting')."
+  ],
+  "user_stories": [
+    {
+      "id": "US-001",
+      "as_a": "solicitor",
+      "i_want": "to create a new matter with client name, case type, status, and assigned fee earner",
+      "so_that": "I can track all active and closed matters in one place without relying on folders or email",
+      "acceptance_criteria": [
+        "A 'New Matter' form is accessible from the main navigation.",
+        "The form captures: matter reference, client name, case type (selectable), status (Open/Pending/Closed), and assigned fee earner.",
+        "On save, the matter appears immediately in the matter list.",
+        "Matters persist across page reloads via localStorage.",
+        "Irish legal terminology is used throughout (e.g. 'Matter' not 'Case', 'Fee Earner' not 'Attorney')."
+      ],
+      "priority": "must"
+    },
+    {
+      "id": "US-002",
+      "as_a": "solicitor",
+      "i_want": "to update the status and details of an existing matter and close it when resolved",
+      "so_that": "the matter list always reflects the current state of each client engagement",
+      "acceptance_criteria": [
+        "Each matter has an edit action that pre-populates the form with current values.",
+        "Status can be changed to Open, Pending, or Closed.",
+        "Changes are saved to localStorage and reflected immediately in the list.",
+        "Closed matters are visually distinguished (e.g. greyed out or filtered)."
+      ],
+      "priority": "must"
+    },
+    {
+      "id": "US-003",
+      "as_a": "fee earner",
+      "i_want": "to log a time entry against a matter with date, duration, description, and hourly rate",
+      "so_that": "I can accumulate billable time accurately for each client matter",
+      "acceptance_criteria": [
+        "A time entry form is accessible from within each matter and from a global time-tracking section.",
+        "Fields include: matter (selectable), date, duration (hours/minutes), description of work, and fee earner name.",
+        "An optional hourly rate field allows per-entry rate overrides.",
+        "Saved entries appear in a time log list ordered by date.",
+        "All entries persist via localStorage."
+      ],
+      "priority": "must"
+    },
+    {
+      "id": "US-004",
+      "as_a": "fee earner",
+      "i_want": "to view a formatted billing summary for a matter showing all time entries and a total fee",
+      "so_that": "I can produce a client-ready billing summary suitable for invoicing",
+      "acceptance_criteria": [
+        "A billing summary view is accessible per matter.",
+        "The summary lists all time entries with date, description, duration, rate, and line total.",
+        "A grand total of fees is calculated and displayed.",
+        "The summary view is clean and printable via the browser's native print function (Ctrl+P / Cmd+P).",
+        "Print output excludes navigation chrome and shows only the billing content.",
+        "PDF export is explicitly out of scope; browser print is sufficient."
+      ],
+      "priority": "must"
+    },
+    {
+      "id": "US-005",
+      "as_a": "solicitor",
+      "i_want": "to attach file references, record document versions, and add notes to a matter",
+      "so_that": "I have a single record of all documents associated with each matter without hunting through folders",
+      "acceptance_criteria": [
+        "A document section is accessible within each matter.",
+        "Fields include: document name, document type, date, version number, and free-text notes.",
+        "No binary file upload or storage is required; metadata only.",
+        "Documents are listed in chronological order and persist via localStorage.",
+        "Documents can be edited or deleted."
+      ],
+      "priority": "must"
+    },
+    {
+      "id": "US-006",
+      "as_a": "solicitor",
+      "i_want": "to log client communications (calls, emails, letters, meeting notes) against a matter",
+      "so_that": "I maintain a complete chronological audit trail of all client interactions",
+      "acceptance_criteria": [
+        "A communications log section is accessible within each matter.",
+        "Entry fields include: date/time, communication type (Call, Email, Letter, Meeting), parties involved, and free-text notes.",
+        "Entries are displayed in reverse-chronological order.",
+        "All entries persist via localStorage.",
+        "Entries can be edited or deleted."
+      ],
+      "priority": "must"
+    },
+    {
+      "id": "US-007",
+      "as_a": "solicitor",
+      "i_want": "to record court dates, hearing dates, filing deadlines, and statutory time limits against matters",
+      "so_that": "I never miss a critical court date or filing deadline",
+      "acceptance_criteria": [
+        "A court dates / deadlines section is accessible per matter and from a global calendar/list view.",
+        "Fields include: matter reference, event type (Court Sitting, Filing Deadline, Statutory Limit, Other), date/time, venue/court, and notes.",
+        "Upcoming dates within the next 30 days are surfaced prominently in a dashboard or list view.",
+        "Overdue dates are visually flagged.",
+        "All entries persist via localStorage."
+      ],
+      "priority": "must"
+    },
+    {
+      "id": "US-008",
+      "as_a": "solicitor",
+      "i_want": "to see a dashboard or overview of all upcoming court dates and deadlines across all matters",
+      "so_that": "I can quickly assess my immediate workload and priorities for the week",
+      "acceptance_criteria": [
+        "A dedicated view lists all upcoming court dates and deadlines sorted by date ascending.",
+        "Each entry shows the matter reference, client name, event type, and date.",
+        "Events due within 7 days are highlighted.",
+        "The view is accessible from the main navigation without drilling into individual matters."
+      ],
+      "priority": "should"
+    },
+    {
+      "id": "US-009",
+      "as_a": "non-technical solicitor",
+      "i_want": "to read embedded usage instructions on the page covering all five core features",
+      "so_that": "I can start using the tool within 5 minutes of opening the file without needing external documentation",
+      "acceptance_criteria": [
+        "A 'How to Use' or Help section is clearly visible and accessible from the main navigation.",
+        "Instructions cover all five modules: matter tracking, document management, time tracking & billing, communication logs, and court date tracking.",
+        "Instructions are written in plain English appropriate for a non-technical user.",
+        "The help section is embedded inline within the HTML file; no external links are required to understand the tool."
+      ],
+      "priority": "must"
+    },
+    {
+      "id": "US-010",
+      "as_a": "solicitor",
+      "i_want": "to open the HTML file directly from a file system or web server sub-path without broken links or missing assets",
+      "so_that": "the firm can deploy the tool by simply copying a single file to any location",
+      "acceptance_criteria": [
+        "The deliverable is a single .html file with all CSS and JavaScript inline.",
+        "No external CDN libraries, stylesheet links, or script src references are present.",
+        "No hardcoded root-relative paths (e.g. /assets/...) exist anywhere in the file.",
+        "The file opens and functions correctly when accessed via a sub-path URL such as /tools/case-manager/index.html.",
+        "The file opens and functions correctly when opened directly from the local file system (file:// protocol)."
+      ],
+      "priority": "must"
+    },
+    {
+      "id": "US-011",
+      "as_a": "solicitor",
+      "i_want": "all data I enter to be automatically saved and restored when I reopen the browser or refresh the page",
+      "so_that": "I never lose work due to accidental page reloads or browser restarts",
+      "acceptance_criteria": [
+        "All matters, time entries, documents, communications, and court dates are persisted to localStorage on every save action.",
+        "On page load, all previously saved data is restored automatically from localStorage.",
+        "No server-side call or internet connection is required for persistence.",
+        "If localStorage is unavailable, a clear warning message is displayed to the user."
+      ],
+      "priority": "must"
+    },
+    {
+      "id": "US-012",
+      "as_a": "solicitor",
+      "i_want": "the application to use familiar Irish legal terminology in all labels and workflows",
+      "so_that": "the tool feels native to an Irish legal practice and requires no mental translation",
+      "acceptance_criteria": [
+        "UI labels use 'Matter' (not 'Case' or 'File') throughout.",
+        "References to legal professionals use 'Solicitor', 'Counsel', 'Fee Earner' as appropriate.",
+        "Court-related events use 'Court Sitting' terminology.",
+        "Date formats default to DD/MM/YYYY consistent with Irish convention.",
+        "Currency defaults to Euro (\u20ac)."
+      ],
+      "priority": "must"
+    }
+  ],
+  "constraints": [
+    "The deliverable MUST be a single self-contained HTML file; separate .js, .css, or asset files are not permitted.",
+    "No external JavaScript or CSS libraries may be loaded from a CDN at runtime; all code must be inline within the HTML file.",
+    "No backend server, external database, REST API, or authentication system may be used or depended upon.",
+    "Hardcoded root-relative asset paths (e.g. /assets/...) are prohibited; all references must be relative or inline.",
+    "PDF generation is out of scope for the MVP; browser native print is the only required output format.",
+    "Actual binary file or document storage is out of scope; document management captures metadata only.",
+    "No build step, compilation, or installation may be required of the end user.",
+    "No multi-user, data sync, or concurrent access features are required for the MVP.",
+    "No legacy Internet Explorer support or compatibility shims are required.",
+    "The application must function correctly on modern evergreen browsers: Chrome, Firefox, Safari, and Edge."
+  ],
+  "assumptions": [
+    {
+      "assumption": "No multi-user or concurrent access requirement exists for the MVP.",
+      "default": "Single-user, single-device usage assumed; no data sync, conflict resolution, or user accounts are needed.",
+      "evidence_tier": "stated"
+    },
+    {
+      "assumption": "Actual binary file or document storage is out of scope.",
+      "default": "Document management means recording file names, dates, types, and free-text notes only \u2014 no binary content is stored.",
+      "evidence_tier": "stated"
+    },
+    {
+      "assumption": "The firm operates under Irish legal terminology and workflows.",
+      "default": "UI copy, field labels, and workflows will reflect Irish legal conventions (e.g. 'solicitor', 'matter', 'counsel', 'court sitting') throughout.",
+      "evidence_tier": "stated"
+    },
+    {
+      "assumption": "localStorage is available and not blocked by the browser or hosting environment.",
+      "default": "localStorage is the sole persistence mechanism; if unavailable, a warning is shown but no fallback persistence layer is implemented.",
+      "evidence_tier": "stated"
+    },
+    {
+      "assumption": "Users have access to a modern evergreen browser (Chrome, Firefox, Safari, Edge).",
+      "default": "No legacy IE support or compatibility shims will be implemented.",
+      "evidence_tier": "stated"
+    },
+    {
+      "assumption": "Billing output is a human-readable summary rather than a machine-readable or standards-compliant invoice format.",
+      "default": "A formatted on-screen billing summary with browser print support is sufficient for the MVP; no PDF, XML, or UBL invoice output is required.",
+      "evidence_tier": "stated"
+    },
+    {
+      "assumption": "The default currency for billing is Euro (\u20ac) and date format is DD/MM/YYYY.",
+      "default": "Euro and DD/MM/YYYY are used throughout; no internationalisation or currency switching is required for MVP.",
+      "evidence_tier": "inferred"
+    },
+    {
+      "assumption": "A single fee earner rate per time entry is sufficient; matter-level or firm-level default rates are a nice-to-have.",
+      "default": "Each time entry captures its own hourly rate field; a default rate per fee earner or matter is not required for MVP.",
+      "evidence_tier": "inferred"
+    }
+  ],
+  "open_questions": []
+}

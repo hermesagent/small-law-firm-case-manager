@@ -1,0 +1,2096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Case Manager — Irish Solicitor's Practice</title>
+<style>
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background: #f0f2f5;
+  color: #1a1a2e;
+  min-height: 100vh;
+}
+
+/* ===== HEADER ===== */
+#app-header {
+  background: #1a2744;
+  color: #fff;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+#app-header h1 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+#app-header .subtitle {
+  font-size: 0.78rem;
+  opacity: 0.65;
+  margin-top: 2px;
+}
+.header-brand { display: flex; flex-direction: column; }
+
+/* ===== NAV TABS ===== */
+#main-nav {
+  background: #223060;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#main-nav::-webkit-scrollbar { display: none; }
+#main-nav button {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.7);
+  padding: 14px 20px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 500;
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+  transition: color 0.2s, border-color 0.2s;
+}
+#main-nav button:hover { color: #fff; }
+#main-nav button.active {
+  color: #fff;
+  border-bottom-color: #4a9eff;
+}
+
+/* ===== LAYOUT ===== */
+#app-body { padding: 24px; max-width: 1400px; margin: 0 auto; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ===== CARDS ===== */
+.card {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  padding: 20px 24px;
+  margin-bottom: 20px;
+}
+.card-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #1a2744;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #e8eaf0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* ===== DASHBOARD ===== */
+.dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.stat-card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  border-left: 4px solid #4a9eff;
+  display: flex;
+  flex-direction: column;
+}
+.stat-card.orange { border-left-color: #f59e0b; }
+.stat-card.green  { border-left-color: #10b981; }
+.stat-card.purple { border-left-color: #8b5cf6; }
+.stat-value { font-size: 2rem; font-weight: 800; color: #1a2744; }
+.stat-label { font-size: 0.82rem; color: #6b7280; margin-top: 4px; }
+
+/* ===== BUTTONS ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: opacity 0.15s, box-shadow 0.15s;
+}
+.btn:hover { opacity: 0.88; }
+.btn-primary   { background: #1a2744; color: #fff; }
+.btn-success   { background: #10b981; color: #fff; }
+.btn-danger    { background: #ef4444; color: #fff; }
+.btn-warning   { background: #f59e0b; color: #fff; }
+.btn-secondary { background: #e5e7eb; color: #374151; }
+.btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+.btn-icon { padding: 5px 8px; font-size: 0.8rem; }
+
+/* ===== TOOLBAR ===== */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.search-input {
+  flex: 1;
+  min-width: 180px;
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.search-input:focus { border-color: #4a9eff; }
+select.filter-select {
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  background: #fff;
+  outline: none;
+}
+select.filter-select:focus { border-color: #4a9eff; }
+
+/* ===== TABLE ===== */
+.table-wrap { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+thead th {
+  background: #f8f9fc;
+  color: #374151;
+  font-weight: 700;
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 2px solid #e5e7eb;
+  white-space: nowrap;
+}
+tbody td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #f3f4f6;
+  vertical-align: middle;
+}
+tbody tr:hover { background: #f8f9fc; }
+tbody tr:last-child td { border-bottom: none; }
+
+/* ===== BADGES ===== */
+.badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+.badge-active   { background: #d1fae5; color: #065f46; }
+.badge-pending  { background: #fef3c7; color: #92400e; }
+.badge-closed   { background: #fee2e2; color: #991b1b; }
+.badge-archived { background: #e5e7eb; color: #374151; }
+.badge-upcoming { background: #d1fae5; color: #065f46; }
+.badge-completed{ background: #e0e7ff; color: #3730a3; }
+.badge-adjourned{ background: #fef3c7; color: #92400e; }
+.badge-vacated  { background: #fee2e2; color: #991b1b; }
+.badge-overdue  { background: #fee2e2; color: #991b1b; }
+.badge-today    { background: #ffedd5; color: #9a3412; }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal-overlay.hidden { display: none; }
+.modal {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  width: 100%;
+  max-width: 640px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+.modal-header {
+  padding: 18px 24px;
+  border-bottom: 1px solid #e5e7eb;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #1a2744;
+  color: #fff;
+  border-radius: 10px 10px 0 0;
+}
+.modal-header h3 { font-size: 1rem; font-weight: 700; }
+.modal-close {
+  background: none; border: none; color: rgba(255,255,255,0.7);
+  font-size: 1.4rem; cursor: pointer; line-height: 1; padding: 0 4px;
+}
+.modal-close:hover { color: #fff; }
+.modal-body { padding: 20px 24px; overflow-y: auto; flex: 1; }
+.modal-footer {
+  padding: 14px 24px;
+  border-top: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* ===== FORMS ===== */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 16px;
+}
+.form-grid .full { grid-column: 1 / -1; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #374151;
+}
+.form-group input,
+.form-group select,
+.form-group textarea {
+  padding: 8px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s;
+  background: #fff;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus { border-color: #4a9eff; }
+.form-group textarea { resize: vertical; min-height: 70px; }
+.required-star { color: #ef4444; margin-left: 2px; }
+
+/* ===== TOAST ===== */
+#toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.toast {
+  background: #1a2744;
+  color: #fff;
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+  animation: toast-in 0.3s ease;
+  max-width: 320px;
+}
+.toast.success { background: #065f46; }
+.toast.error   { background: #991b1b; }
+.toast.warning { background: #92400e; }
+@keyframes toast-in { from { transform: translateX(110%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes toast-out { from { opacity: 1; } to { opacity: 0; transform: translateX(110%); } }
+
+/* ===== CONFIRM DIALOG ===== */
+.confirm-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 2000;
+  display: flex; align-items: center; justify-content: center;
+}
+.confirm-overlay.hidden { display: none; }
+.confirm-box {
+  background: #fff;
+  border-radius: 10px;
+  padding: 28px;
+  max-width: 380px;
+  width: 90%;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  text-align: center;
+}
+.confirm-box h4 { color: #1a2744; margin-bottom: 10px; font-size: 1rem; }
+.confirm-box p  { color: #6b7280; font-size: 0.88rem; margin-bottom: 20px; line-height: 1.5; }
+.confirm-btns   { display: flex; gap: 10px; justify-content: center; }
+
+/* ===== MATTER DETAIL ===== */
+.matter-detail-header {
+  background: #1a2744;
+  color: #fff;
+  border-radius: 8px;
+  padding: 20px 24px;
+  margin-bottom: 16px;
+}
+.matter-detail-header h2 { font-size: 1.2rem; margin-bottom: 6px; }
+.matter-meta { font-size: 0.84rem; opacity: 0.8; display: flex; flex-wrap: wrap; gap: 16px; }
+.detail-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 2px solid #e5e7eb;
+  margin-bottom: 16px;
+}
+.detail-tab {
+  background: none;
+  border: none;
+  padding: 10px 18px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #6b7280;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+}
+.detail-tab.active { color: #1a2744; border-bottom-color: #4a9eff; }
+
+/* ===== BILLING ===== */
+.billing-summary {
+  background: #f8f9fc;
+  border-radius: 8px;
+  padding: 16px;
+}
+.billing-line {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 0.88rem;
+}
+.billing-line:last-child { border-bottom: none; }
+.billing-total {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0 4px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #1a2744;
+}
+.billing-vat  { display: flex; justify-content: space-between; padding: 6px 0; color: #6b7280; font-size: 0.88rem; }
+
+/* ===== COURT DATE COLORS ===== */
+.event-overdue td:first-child { border-left: 4px solid #ef4444; }
+.event-today   td:first-child { border-left: 4px solid #f59e0b; }
+.event-upcoming td:first-child { border-left: 4px solid #10b981; }
+
+/* ===== UPCOMING EVENTS ===== */
+.event-item {
+  display: flex;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid #f3f4f6;
+  align-items: flex-start;
+}
+.event-item:last-child { border-bottom: none; }
+.event-date-box {
+  min-width: 52px;
+  text-align: center;
+  background: #1a2744;
+  color: #fff;
+  border-radius: 8px;
+  padding: 6px 4px;
+}
+.event-date-box .day { font-size: 1.4rem; font-weight: 800; line-height: 1; }
+.event-date-box .mon { font-size: 0.7rem; text-transform: uppercase; opacity: 0.75; }
+.event-info { flex: 1; }
+.event-title { font-weight: 700; font-size: 0.92rem; color: #1a2744; }
+.event-meta  { font-size: 0.8rem; color: #6b7280; margin-top: 3px; }
+
+/* ===== HELP ===== */
+.help-section h2 { color: #1a2744; font-size: 1.1rem; margin: 20px 0 8px; }
+.help-section h3 { color: #223060; font-size: 0.95rem; margin: 14px 0 6px; }
+.help-section p, .help-section li { color: #374151; font-size: 0.9rem; line-height: 1.65; }
+.help-section ul, .help-section ol { padding-left: 20px; margin-bottom: 8px; }
+.help-section .tip {
+  background: #eff6ff;
+  border-left: 4px solid #4a9eff;
+  padding: 10px 14px;
+  border-radius: 0 6px 6px 0;
+  margin: 10px 0;
+  font-size: 0.88rem;
+  color: #1e40af;
+}
+
+/* ===== EMPTY STATE ===== */
+.empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  color: #9ca3af;
+}
+.empty-state .icon { font-size: 2.5rem; margin-bottom: 12px; }
+.empty-state p { font-size: 0.92rem; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 640px) {
+  #app-body { padding: 12px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .dashboard-stats { grid-template-columns: 1fr 1fr; }
+  .modal { max-width: 100%; margin: 0; border-radius: 10px; }
+}
+
+/* ===== PRINT STYLES ===== */
+@media print {
+  #app-header, #main-nav, .toolbar, .btn, .detail-tabs,
+  .tab-panel:not(.active), #toast-container { display: none !important; }
+  body { background: #fff; }
+  .card { box-shadow: none; border: 1px solid #ccc; }
+  .billing-print-section { display: block !important; }
+  table { font-size: 0.82rem; }
+  thead th { background: #f0f0f0 !important; color: #000 !important; }
+  .modal-overlay { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<header id="app-header">
+  <div class="header-brand">
+    <h1>&#9878; Case Manager</h1>
+    <span class="subtitle">Irish Solicitor's Practice Management</span>
+  </div>
+  <span id="header-date" style="font-size:0.8rem;opacity:0.6;"></span>
+</header>
+
+<nav id="main-nav">
+  <button class="active" onclick="showTab('dashboard')">&#127968; Dashboard</button>
+  <button onclick="showTab('matters')">&#128196; Matters</button>
+  <button onclick="showTab('documents')">&#128193; Documents</button>
+  <button onclick="showTab('time')">&#9200; Time &amp; Billing</button>
+  <button onclick="showTab('comms')">&#128222; Communications</button>
+  <button onclick="showTab('court')">&#9878; Court &amp; Deadlines</button>
+  <button onclick="showTab('help')">&#10067; Help</button>
+</nav>
+
+<div id="app-body">
+
+  <!-- ========== DASHBOARD ========== -->
+  <div id="tab-dashboard" class="tab-panel active">
+    <div class="dashboard-stats" id="dash-stats"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;flex-wrap:wrap;">
+      <div class="card" id="dash-upcoming-card">
+        <div class="card-title">Upcoming Court Dates &amp; Deadlines <small style="font-weight:400;font-size:0.8rem;color:#6b7280;">(Next 30 days)</small></div>
+        <div id="dash-upcoming"></div>
+      </div>
+      <div class="card" id="dash-recent-card">
+        <div class="card-title">Recent Communications</div>
+        <div id="dash-recent-comms"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:0;">
+      <div class="card-title">Active Matters</div>
+      <div id="dash-active-matters"></div>
+    </div>
+  </div>
+
+  <!-- ========== MATTERS ========== -->
+  <div id="tab-matters" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        Matter Register
+        <button class="btn btn-primary btn-sm" onclick="openMatterModal()">+ New Matter</button>
+      </div>
+      <div class="toolbar">
+        <input class="search-input" type="text" id="matter-search" placeholder="Search matters..." oninput="renderMatters()">
+        <select class="filter-select" id="matter-filter-status" onchange="renderMatters()">
+          <option value="">All Statuses</option>
+          <option>Active</option><option>Pending</option><option>Closed</option><option>Archived</option>
+        </select>
+        <select class="filter-select" id="matter-filter-type" onchange="renderMatters()">
+          <option value="">All Types</option>
+          <option>Conveyancing</option><option>Litigation</option><option>Family Law</option>
+          <option>Probate</option><option>Corporate</option><option>Employment</option>
+          <option>Criminal</option><option>Other</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Reference</th><th>Client</th><th>Type</th><th>Status</th>
+              <th>Fee Earner</th><th>Opened</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="matters-tbody"></tbody>
+        </table>
+      </div>
+      <div id="matters-empty" class="empty-state" style="display:none;">
+        <div class="icon">&#128196;</div>
+        <p>No matters found. Create your first matter to get started.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== MATTER DETAIL (hidden, shown programmatically) ========== -->
+  <div id="tab-matter-detail" class="tab-panel">
+    <div style="margin-bottom:12px;">
+      <button class="btn btn-secondary btn-sm" onclick="showTab('matters')">&larr; Back to Matters</button>
+    </div>
+    <div class="matter-detail-header" id="matter-detail-header"></div>
+    <div class="detail-tabs">
+      <button class="detail-tab active" onclick="showDetailTab('detail-docs')">Documents</button>
+      <button class="detail-tab" onclick="showDetailTab('detail-time')">Time &amp; Billing</button>
+      <button class="detail-tab" onclick="showDetailTab('detail-comms')">Communications</button>
+      <button class="detail-tab" onclick="showDetailTab('detail-court')">Court &amp; Deadlines</button>
+    </div>
+    <div id="detail-docs" class="detail-panel"></div>
+    <div id="detail-time" class="detail-panel" style="display:none;"></div>
+    <div id="detail-comms" class="detail-panel" style="display:none;"></div>
+    <div id="detail-court" class="detail-panel" style="display:none;"></div>
+  </div>
+
+  <!-- ========== DOCUMENTS ========== -->
+  <div id="tab-documents" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        Document Register
+        <button class="btn btn-primary btn-sm" onclick="openDocModal()">+ Add Document</button>
+      </div>
+      <div class="toolbar">
+        <input class="search-input" type="text" id="doc-search" placeholder="Search documents..." oninput="renderDocs()">
+        <select class="filter-select" id="doc-filter-matter" onchange="renderDocs()">
+          <option value="">All Matters</option>
+        </select>
+        <select class="filter-select" id="doc-filter-type" onchange="renderDocs()">
+          <option value="">All Types</option>
+          <option>Pleading</option><option>Correspondence</option><option>Court Order</option>
+          <option>Agreement</option><option>Brief</option><option>Evidence</option><option>Other</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Title</th><th>Matter</th><th>Type</th><th>Version</th><th>Date Added</th><th>Filed By</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="docs-tbody"></tbody>
+        </table>
+      </div>
+      <div id="docs-empty" class="empty-state" style="display:none;">
+        <div class="icon">&#128193;</div>
+        <p>No documents found.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== TIME & BILLING ========== -->
+  <div id="tab-time" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        Time &amp; Billing Ledger
+        <button class="btn btn-primary btn-sm" onclick="openTimeModal()">+ Log Time</button>
+      </div>
+      <div class="toolbar">
+        <input class="search-input" type="text" id="time-search" placeholder="Search entries..." oninput="renderTime()">
+        <select class="filter-select" id="time-filter-matter" onchange="renderTime()">
+          <option value="">All Matters</option>
+        </select>
+        <select class="filter-select" id="time-filter-earner" onchange="renderTime()">
+          <option value="">All Fee Earners</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Matter</th><th>Date</th><th>Fee Earner</th><th>Activity</th><th>Hours</th><th>Rate (€)</th><th>Amount (€)</th><th>VAT</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="time-tbody"></tbody>
+        </table>
+      </div>
+      <div id="time-empty" class="empty-state" style="display:none;">
+        <div class="icon">&#9200;</div>
+        <p>No time entries found.</p>
+      </div>
+    </div>
+    <div class="card" id="billing-summary-card">
+      <div class="card-title">
+        Billing Summary
+        <button class="btn btn-secondary btn-sm" onclick="window.print()">&#128424; Print</button>
+      </div>
+      <div style="margin-bottom:12px;">
+        <select class="filter-select" id="billing-matter-select" onchange="renderBillingSummary()">
+          <option value="">Select a Matter…</option>
+        </select>
+      </div>
+      <div id="billing-summary-output"></div>
+    </div>
+  </div>
+
+  <!-- ========== COMMUNICATIONS ========== -->
+  <div id="tab-comms" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        Client Communication Log
+        <button class="btn btn-primary btn-sm" onclick="openCommModal()">+ Log Communication</button>
+      </div>
+      <div class="toolbar">
+        <input class="search-input" type="text" id="comm-search" placeholder="Search communications..." oninput="renderComms()">
+        <select class="filter-select" id="comm-filter-matter" onchange="renderComms()">
+          <option value="">All Matters</option>
+        </select>
+        <select class="filter-select" id="comm-filter-type" onchange="renderComms()">
+          <option value="">All Types</option>
+          <option>Phone Call</option><option>Email</option><option>Letter</option>
+          <option>Meeting</option><option>Court Attendance</option><option>Other</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Matter</th><th>Date/Time</th><th>Type</th><th>Direction</th><th>Contact</th><th>Summary</th><th>Follow-up</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="comms-tbody"></tbody>
+        </table>
+      </div>
+      <div id="comms-empty" class="empty-state" style="display:none;">
+        <div class="icon">&#128222;</div>
+        <p>No communications logged.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== COURT DATES ========== -->
+  <div id="tab-court" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        Court Sittings &amp; Deadlines
+        <button class="btn btn-primary btn-sm" onclick="openCourtModal()">+ Add Event</button>
+      </div>
+      <div class="toolbar">
+        <input class="search-input" type="text" id="court-search" placeholder="Search events..." oninput="renderCourt()">
+        <select class="filter-select" id="court-filter-matter" onchange="renderCourt()">
+          <option value="">All Matters</option>
+        </select>
+        <select class="filter-select" id="court-filter-status" onchange="renderCourt()">
+          <option value="">All Statuses</option>
+          <option>Upcoming</option><option>Completed</option><option>Adjourned</option><option>Vacated</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Matter</th><th>Event</th><th>Type</th><th>Date</th><th>Time</th><th>Venue</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="court-tbody"></tbody>
+        </table>
+      </div>
+      <div id="court-empty" class="empty-state" style="display:none;">
+        <div class="icon">&#9878;</div>
+        <p>No court dates or deadlines recorded.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== HELP ========== -->
+  <div id="tab-help" class="tab-panel">
+    <div class="card help-section">
+      <h1 style="color:#1a2744;font-size:1.4rem;margin-bottom:4px;">How to Use Case Manager</h1>
+      <p style="color:#6b7280;font-size:0.88rem;margin-bottom:16px;">A comprehensive guide to all modules of the Irish Solicitor's Case Management System.</p>
+
+      <h2>1. Matter Tracking</h2>
+      <p>The Matter Register is the central record for each legal file. All other records (documents, time entries, communications, court dates) are linked to a matter.</p>
+      <h3>Creating a New Matter</h3>
+      <ol>
+        <li>Click the <strong>Matters</strong> tab in the navigation bar.</li>
+        <li>Click <strong>+ New Matter</strong> in the top-right of the Matter Register card.</li>
+        <li>Fill in the required fields: Client Name, Case Type, Status, and Fee Earner. A Matter Reference (e.g. <code>M-2026-001</code>) is auto-generated.</li>
+        <li>Optionally enter the Opposing Solicitor, Court/Jurisdiction, and a Description.</li>
+        <li>Click <strong>Save Matter</strong>. A confirmation toast will appear.</li>
+      </ol>
+      <h3>Editing or Closing a Matter</h3>
+      <ol>
+        <li>In the Matter Register, click the <strong>Edit</strong> button (pencil icon) next to any matter.</li>
+        <li>Update any fields, including changing the Status to <em>Closed</em> or <em>Archived</em>.</li>
+        <li>Click <strong>Save Matter</strong> to apply changes.</li>
+      </ol>
+      <h3>Viewing a Matter's Full Record</h3>
+      <p>Click the matter reference or <strong>View</strong> button to open the Matter Detail view, which aggregates all associated documents, time entries, communications, and court dates in one place.</p>
+      <div class="tip">Tip: Use the search bar and status/type filters to quickly locate matters in large registers.</div>
+
+      <h2>2. Document Management</h2>
+      <p>Document records are metadata entries — the system tracks what documents exist, their version, and who filed them, but does not store actual file contents.</p>
+      <h3>Adding a Document</h3>
+      <ol>
+        <li>Go to the <strong>Documents</strong> tab, or open a matter and select the <strong>Documents</strong> sub-tab.</li>
+        <li>Click <strong>+ Add Document</strong>.</li>
+        <li>Select the associated Matter, enter the Document Title, Type, Version Number, and Filed By.</li>
+        <li>Click <strong>Save Document</strong>.</li>
+      </ol>
+      <div class="tip">Tip: Use version numbers (e.g. 1.0, 2.0) to track successive drafts of pleadings or agreements.</div>
+
+      <h2>3. Time Tracking &amp; Billing</h2>
+      <p>All chargeable time is logged against matters with hourly rates in Euro. VAT at 23% is applied where selected.</p>
+      <h3>Logging Time</h3>
+      <ol>
+        <li>Go to the <strong>Time &amp; Billing</strong> tab.</li>
+        <li>Click <strong>+ Log Time</strong>.</li>
+        <li>Select the Matter, enter the Fee Earner name, Date, Hours (decimal, e.g. 1.5), Activity Type, and Hourly Rate.</li>
+        <li>Tick <strong>VAT Applicable</strong> if the entry is subject to 23% VAT.</li>
+        <li>Click <strong>Save Entry</strong>.</li>
+      </ol>
+      <h3>Generating a Billing Summary</h3>
+      <ol>
+        <li>Scroll to the <strong>Billing Summary</strong> section at the bottom of the Time &amp; Billing tab.</li>
+        <li>Select a matter from the dropdown. The summary will display all time entries, a subtotal, VAT breakdown, and grand total.</li>
+        <li>Click <strong>Print</strong> to produce a print-ready billing summary.</li>
+      </ol>
+      <div class="tip">Tip: The billing summary is print-optimised — navigation and controls are hidden when printing, leaving only the clean summary.</div>
+
+      <h2>4. Client Communication Log</h2>
+      <p>Every client contact should be recorded here to maintain a full audit trail. This is important for compliance with the Law Society of Ireland's guidelines on file management.</p>
+      <h3>Logging a Communication</h3>
+      <ol>
+        <li>Go to the <strong>Communications</strong> tab.</li>
+        <li>Click <strong>+ Log Communication</strong>.</li>
+        <li>Select the Matter, enter the Date/Time, Type (e.g. Phone Call, Email), Direction (Inbound/Outbound), and Contact Name.</li>
+        <li>Write a brief Summary of the communication.</li>
+        <li>If a follow-up action is required, tick <strong>Follow-up Required</strong> and set a Follow-up Date.</li>
+        <li>Click <strong>Save Communication</strong>.</li>
+      </ol>
+      <div class="tip">Tip: Records are displayed in reverse chronological order. Use the matter filter to see the full communication history for a specific client file.</div>
+
+      <h2>5. Court Dates &amp; Deadlines</h2>
+      <p>Track all hearing dates, filing deadlines, and statutory deadlines. The dashboard highlights events due in the next 30 days.</p>
+      <h3>Adding a Court Sitting or Deadline</h3>
+      <ol>
+        <li>Go to the <strong>Court &amp; Deadlines</strong> tab.</li>
+        <li>Click <strong>+ Add Event</strong>.</li>
+        <li>Select the Matter and enter the Event Title, Type (e.g. Court Sitting, Filing Deadline), Date, and Venue/Court.</li>
+        <li>Optionally add the assigned Judge and any notes.</li>
+        <li>Set the Status to <em>Upcoming</em> initially; update to <em>Completed</em>, <em>Adjourned</em>, or <em>Vacated</em> as appropriate.</li>
+        <li>Click <strong>Save Event</strong>.</li>
+      </ol>
+      <h3>Colour Coding</h3>
+      <ul>
+        <li><span class="badge badge-closed">Red</span> — Overdue (past date, not completed)</li>
+        <li><span class="badge badge-adjourned">Amber</span> — Due today</li>
+        <li><span class="badge badge-upcoming">Green</span> — Upcoming</li>
+      </ul>
+      <div class="tip">Tip: Check the Dashboard regularly. The "Upcoming Court Dates &amp; Deadlines" panel on the dashboard shows all events in the next 30 days sorted by date.</div>
+
+      <h2>General Tips</h2>
+      <ul>
+        <li>All data is stored in your browser's <strong>localStorage</strong>. It persists between sessions but is local to this browser. Back up data periodically by exporting if needed.</li>
+        <li>Matter References are auto-generated in the format <code>M-YYYY-NNN</code>.</li>
+        <li>Deleting a matter does <strong>not</strong> automatically delete associated records. Close/archive matters rather than deleting.</li>
+        <li>The system uses Irish legal terminology throughout: <em>matter</em> (not case/file), <em>fee earner</em>, <em>counsel</em>, <em>court sitting</em>, <em>solicitor</em>.</li>
+      </ul>
+    </div>
+  </div>
+
+</div><!-- end #app-body -->
+
+<!-- ========== MATTER MODAL ========== -->
+<div id="matter-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="matter-modal-title">New Matter</h3>
+      <button class="modal-close" onclick="closeModal('matter-modal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Matter Reference</label>
+          <input type="text" id="m-ref" readonly style="background:#f3f4f6;color:#6b7280;">
+        </div>
+        <div class="form-group">
+          <label>Date Opened</label>
+          <input type="date" id="m-date-opened">
+        </div>
+        <div class="form-group full">
+          <label>Client Name <span class="required-star">*</span></label>
+          <input type="text" id="m-client" placeholder="e.g. O'Brien &amp; Associates Ltd">
+        </div>
+        <div class="form-group">
+          <label>Case Type <span class="required-star">*</span></label>
+          <select id="m-type">
+            <option value="">— Select —</option>
+            <option>Conveyancing</option><option>Litigation</option><option>Family Law</option>
+            <option>Probate</option><option>Corporate</option><option>Employment</option>
+            <option>Criminal</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status <span class="required-star">*</span></label>
+          <select id="m-status">
+            <option>Active</option><option>Pending</option><option>Closed</option><option>Archived</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Fee Earner <span class="required-star">*</span></label>
+          <input type="text" id="m-fee-earner" placeholder="e.g. Siobhán Murphy">
+        </div>
+        <div class="form-group">
+          <label>Opposing Solicitor</label>
+          <input type="text" id="m-opp-sol" placeholder="Firm or solicitor name">
+        </div>
+        <div class="form-group">
+          <label>Court / Jurisdiction</label>
+          <input type="text" id="m-court" placeholder="e.g. High Court, Dublin">
+        </div>
+        <div class="form-group full">
+          <label>Description / Notes</label>
+          <textarea id="m-notes" rows="3" placeholder="Brief description of the matter…"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('matter-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveMatter()">Save Matter</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== DOCUMENT MODAL ========== -->
+<div id="doc-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="doc-modal-title">Add Document</h3>
+      <button class="modal-close" onclick="closeModal('doc-modal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Matter <span class="required-star">*</span></label>
+          <select id="d-matter"></select>
+        </div>
+        <div class="form-group full">
+          <label>Document Title <span class="required-star">*</span></label>
+          <input type="text" id="d-title" placeholder="e.g. Statement of Claim">
+        </div>
+        <div class="form-group">
+          <label>Document Type <span class="required-star">*</span></label>
+          <select id="d-type">
+            <option value="">— Select —</option>
+            <option>Pleading</option><option>Correspondence</option><option>Court Order</option>
+            <option>Agreement</option><option>Brief</option><option>Evidence</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Version Number</label>
+          <input type="text" id="d-version" placeholder="e.g. 1.0">
+        </div>
+        <div class="form-group">
+          <label>Date Added</label>
+          <input type="date" id="d-date">
+        </div>
+        <div class="form-group">
+          <label>Filed By</label>
+          <input type="text" id="d-filed-by" placeholder="Fee earner name">
+        </div>
+        <div class="form-group full">
+          <label>Notes</label>
+          <textarea id="d-notes" rows="2" placeholder="Any relevant notes…"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('doc-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveDoc()">Save Document</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== TIME MODAL ========== -->
+<div id="time-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="time-modal-title">Log Time Entry</h3>
+      <button class="modal-close" onclick="closeModal('time-modal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Matter <span class="required-star">*</span></label>
+          <select id="t-matter"></select>
+        </div>
+        <div class="form-group">
+          <label>Fee Earner <span class="required-star">*</span></label>
+          <input type="text" id="t-earner" placeholder="e.g. Ciarán Walsh">
+        </div>
+        <div class="form-group">
+          <label>Date <span class="required-star">*</span></label>
+          <input type="date" id="t-date">
+        </div>
+        <div class="form-group">
+          <label>Hours <span class="required-star">*</span></label>
+          <input type="number" id="t-hours" step="0.25" min="0.25" placeholder="e.g. 1.5">
+        </div>
+        <div class="form-group">
+          <label>Activity Type <span class="required-star">*</span></label>
+          <select id="t-activity">
+            <option value="">— Select —</option>
+            <option>Consultation</option><option>Drafting</option><option>Research</option>
+            <option>Court Attendance</option><option>Correspondence</option><option>Telephone</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Hourly Rate (€) <span class="required-star">*</span></label>
+          <input type="number" id="t-rate" step="0.01" min="0" placeholder="e.g. 350.00">
+        </div>
+        <div class="form-group full">
+          <label>Description</label>
+          <textarea id="t-desc" rows="2" placeholder="Brief description of work done…"></textarea>
+        </div>
+        <div class="form-group full">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="checkbox" id="t-vat" style="width:16px;height:16px;">
+            VAT Applicable (23%)
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('time-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTime()">Save Entry</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== COMM MODAL ========== -->
+<div id="comm-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="comm-modal-title">Log Communication</h3>
+      <button class="modal-close" onclick="closeModal('comm-modal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Matter <span class="required-star">*</span></label>
+          <select id="c-matter"></select>
+        </div>
+        <div class="form-group">
+          <label>Date / Time <span class="required-star">*</span></label>
+          <input type="datetime-local" id="c-datetime">
+        </div>
+        <div class="form-group">
+          <label>Type <span class="required-star">*</span></label>
+          <select id="c-type">
+            <option value="">— Select —</option>
+            <option>Phone Call</option><option>Email</option><option>Letter</option>
+            <option>Meeting</option><option>Court Attendance</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Direction <span class="required-star">*</span></label>
+          <select id="c-direction">
+            <option>Inbound</option><option>Outbound</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Contact Name <span class="required-star">*</span></label>
+          <input type="text" id="c-contact" placeholder="Client or third party name">
+        </div>
+        <div class="form-group full">
+          <label>Summary <span class="required-star">*</span></label>
+          <textarea id="c-summary" rows="3" placeholder="Brief summary of the communication…"></textarea>
+        </div>
+        <div class="form-group full">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="checkbox" id="c-followup-req" style="width:16px;height:16px;" onchange="toggleFollowupDate()">
+            Follow-up Required
+          </label>
+        </div>
+        <div class="form-group full" id="c-followup-date-group" style="display:none;">
+          <label>Follow-up Date</label>
+          <input type="date" id="c-followup-date">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('comm-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveComm()">Save Communication</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== COURT MODAL ========== -->
+<div id="court-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="court-modal-title">Add Court Date / Deadline</h3>
+      <button class="modal-close" onclick="closeModal('court-modal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Matter <span class="required-star">*</span></label>
+          <select id="cd-matter"></select>
+        </div>
+        <div class="form-group full">
+          <label>Event Title <span class="required-star">*</span></label>
+          <input type="text" id="cd-title" placeholder="e.g. Case Management Conference">
+        </div>
+        <div class="form-group">
+          <label>Event Type <span class="required-star">*</span></label>
+          <select id="cd-type">
+            <option value="">— Select —</option>
+            <option>Court Sitting</option><option>Filing Deadline</option><option>Statutory Deadline</option>
+            <option>Hearing</option><option>Mention</option><option>Conference</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="cd-status">
+            <option>Upcoming</option><option>Completed</option><option>Adjourned</option><option>Vacated</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Date <span class="required-star">*</span></label>
+          <input type="date" id="cd-date">
+        </div>
+        <div class="form-group">
+          <label>Time</label>
+          <input type="time" id="cd-time">
+        </div>
+        <div class="form-group">
+          <label>Venue / Court</label>
+          <input type="text" id="cd-venue" placeholder="e.g. Four Courts, Dublin">
+        </div>
+        <div class="form-group">
+          <label>Judge (optional)</label>
+          <input type="text" id="cd-judge" placeholder="e.g. Ms Justice Dunne">
+        </div>
+        <div class="form-group full">
+          <label>Notes</label>
+          <textarea id="cd-notes" rows="2" placeholder="Any relevant notes…"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('court-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCourtDate()">Save Event</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== CONFIRM DIALOG ========== -->
+<div id="confirm-dialog" class="confirm-overlay hidden">
+  <div class="confirm-box">
+    <h4 id="confirm-title">Confirm Deletion</h4>
+    <p id="confirm-msg">Are you sure you want to delete this record? This action cannot be undone.</p>
+    <div class="confirm-btns">
+      <button class="btn btn-secondary" onclick="closeConfirm()">Cancel</button>
+      <button class="btn btn-danger" id="confirm-ok-btn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== TOAST CONTAINER ========== -->
+<div id="toast-container"></div>
+
+<script>
+/* ============================================================
+   CASE MANAGER — Irish Solicitor's Practice Management Tool
+   All data persisted in localStorage.
+   Keys: cm_matters, cm_documents, cm_time_entries, cm_communications, cm_court_dates
+   ============================================================ */
+
+// ===== DATA ACCESS =====
+const KEYS = {
+  matters:      'cm_matters',
+  documents:    'cm_documents',
+  timeEntries:  'cm_time_entries',
+  communications:'cm_communications',
+  courtDates:   'cm_court_dates'
+};
+
+function load(key) {
+  try { return JSON.parse(localStorage.getItem(key)) || []; }
+  catch(e) { return []; }
+}
+function save(key, data) {
+  localStorage.setItem(key, JSON.stringify(data));
+}
+
+// ===== ID & REFERENCE GENERATION =====
+function genId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+function genMatterRef() {
+  const matters = load(KEYS.matters);
+  const year = new Date().getFullYear();
+  const count = matters.filter(m => m.ref && m.ref.startsWith('M-' + year)).length + 1;
+  return 'M-' + year + '-' + String(count).padStart(3, '0');
+}
+
+// ===== CURRENT EDIT STATE =====
+let currentEditId = {
+  matter: null, doc: null, time: null, comm: null, court: null
+};
+let currentDetailMatterId = null;
+
+// ===== UTILITIES =====
+function fmtDate(s) {
+  if (!s) return '—';
+  const d = new Date(s + 'T00:00:00');
+  return d.toLocaleDateString('en-IE', { day:'2-digit', month:'short', year:'numeric' });
+}
+function fmtDateTime(s) {
+  if (!s) return '—';
+  const d = new Date(s);
+  return d.toLocaleDateString('en-IE', { day:'2-digit', month:'short', year:'numeric' }) +
+    ' ' + d.toLocaleTimeString('en-IE', { hour:'2-digit', minute:'2-digit' });
+}
+function fmtCurrency(n) {
+  return '€' + Number(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+function today() {
+  return new Date().toISOString().split('T')[0];
+}
+function todayDatetime() {
+  const n = new Date();
+  return n.toISOString().slice(0,16);
+}
+function getMatterLabel(id) {
+  const m = load(KEYS.matters).find(x => x.id === id);
+  return m ? m.ref + ' — ' + m.client : id;
+}
+function getMatter(id) {
+  return load(KEYS.matters).find(x => x.id === id) || null;
+}
+function statusBadge(s) {
+  const map = { Active:'badge-active', Pending:'badge-pending', Closed:'badge-closed', Archived:'badge-archived',
+                Upcoming:'badge-upcoming', Completed:'badge-completed', Adjourned:'badge-adjourned', Vacated:'badge-vacated' };
+  return '<span class="badge ' + (map[s]||'') + '">' + (s||'—') + '</span>';
+}
+function escapHtml(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ===== TOAST =====
+function showToast(msg, type='success') {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  c.appendChild(t);
+  setTimeout(() => {
+    t.style.animation = 'toast-out 0.3s ease forwards';
+    setTimeout(() => t.remove(), 300);
+  }, 3000);
+}
+
+// ===== CONFIRM DIALOG =====
+let confirmCallback = null;
+function showConfirm(title, msg, cb) {
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-msg').textContent = msg;
+  confirmCallback = cb;
+  document.getElementById('confirm-dialog').classList.remove('hidden');
+}
+function closeConfirm() {
+  document.getElementById('confirm-dialog').classList.add('hidden');
+  confirmCallback = null;
+}
+document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+  if (confirmCallback) confirmCallback();
+  closeConfirm();
+});
+
+// ===== TAB NAVIGATION =====
+function showTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('#main-nav button').forEach(b => b.classList.remove('active'));
+  const panel = document.getElementById('tab-' + name);
+  if (panel) panel.classList.add('active');
+  // highlight nav button
+  const navBtns = document.querySelectorAll('#main-nav button');
+  const tabMap = ['dashboard','matters','documents','time','comms','court','help'];
+  const idx = tabMap.indexOf(name);
+  if (idx >= 0 && navBtns[idx]) navBtns[idx].classList.add('active');
+  // refresh on show
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'matters') renderMatters();
+  if (name === 'documents') { populateMatterSelects(); renderDocs(); }
+  if (name === 'time') { populateMatterSelects(); renderTime(); renderBillingSummary(); }
+  if (name === 'comms') { populateMatterSelects(); renderComms(); }
+  if (name === 'court') { populateMatterSelects(); renderCourt(); }
+}
+
+// ===== MODAL HELPERS =====
+function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.classList.add('hidden');
+  });
+});
+
+// ===== POPULATE MATTER SELECTS =====
+function populateMatterSelects() {
+  const matters = load(KEYS.matters);
+  const selects = ['d-matter','t-matter','c-matter','cd-matter',
+                   'doc-filter-matter','time-filter-matter','comm-filter-matter','court-filter-matter',
+                   'billing-matter-select'];
+  selects.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const isFilter = id.includes('filter') || id === 'billing-matter-select';
+    const val = el.value;
+    el.innerHTML = isFilter ? '<option value="">All Matters</option>' : '';
+    if (id === 'billing-matter-select') el.innerHTML = '<option value="">Select a Matter…</option>';
+    matters.forEach(m => {
+      const opt = document.createElement('option');
+      opt.value = m.id;
+      opt.textContent = m.ref + ' — ' + m.client;
+      el.appendChild(opt);
+    });
+    if (val) el.value = val;
+  });
+  // time fee earner filter
+  const earnerSel = document.getElementById('time-filter-earner');
+  if (earnerSel) {
+    const entries = load(KEYS.timeEntries);
+    const earners = [...new Set(entries.map(e => e.earner).filter(Boolean))].sort();
+    const ev = earnerSel.value;
+    earnerSel.innerHTML = '<option value="">All Fee Earners</option>';
+    earners.forEach(e => {
+      const opt = document.createElement('option');
+      opt.value = e; opt.textContent = e;
+      earnerSel.appendChild(opt);
+    });
+    if (ev) earnerSel.value = ev;
+  }
+}
+
+// ===== DASHBOARD =====
+function renderDashboard() {
+  const matters = load(KEYS.matters);
+  const entries = load(KEYS.timeEntries);
+  const comms   = load(KEYS.communications);
+  const courts  = load(KEYS.courtDates);
+
+  // Stats
+  const activeMatters = matters.filter(m => m.status === 'Active').length;
+  const now = new Date();
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
+  const hoursThisMonth = entries
+    .filter(e => e.date >= startOfMonth)
+    .reduce((s, e) => s + parseFloat(e.hours || 0), 0);
+  const todayStr = today();
+  const in30 = new Date(now); in30.setDate(in30.getDate() + 30);
+  const in30Str = in30.toISOString().split('T')[0];
+  const upcomingCount = courts.filter(c => c.date >= todayStr && c.date <= in30Str && c.status === 'Upcoming').length;
+  const recentCommsCount = comms.slice(-5).length;
+
+  document.getElementById('dash-stats').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-value">${activeMatters}</div>
+      <div class="stat-label">Active Matters</div>
+    </div>
+    <div class="stat-card orange">
+      <div class="stat-value">${hoursThisMonth.toFixed(1)}</div>
+      <div class="stat-label">Hours Logged This Month</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-value">${upcomingCount}</div>
+      <div class="stat-label">Court Dates (Next 30 Days)</div>
+    </div>
+    <div class="stat-card purple">
+      <div class="stat-value">${matters.length}</div>
+      <div class="stat-label">Total Matters</div>
+    </div>
+  `;
+
+  // Upcoming court dates
+  const upcoming = courts
+    .filter(c => c.date >= todayStr && c.date <= in30Str && c.status === 'Upcoming')
+    .sort((a,b) => a.date.localeCompare(b.date))
+    .slice(0, 8);
+
+  if (upcoming.length === 0) {
+    document.getElementById('dash-upcoming').innerHTML =
+      '<div class="empty-state"><div class="icon">&#128197;</div><p>No upcoming events in the next 30 days.</p></div>';
+  } else {
+    document.getElementById('dash-upcoming').innerHTML = upcoming.map(c => {
+      const d = new Date(c.date + 'T00:00:00');
+      const day = d.getDate();
+      const mon = d.toLocaleString('en-IE', { month: 'short' });
+      const m = getMatter(c.matterId);
+      const mLabel = m ? m.ref : '—';
+      return `<div class="event-item">
+        <div class="event-date-box"><div class="day">${day}</div><div class="mon">${mon}</div></div>
+        <div class="event-info">
+          <div class="event-title">${escapHtml(c.title)}</div>
+          <div class="event-meta">${escapHtml(c.type)} &bull; ${escapHtml(mLabel)} ${c.venue ? '&bull; ' + escapHtml(c.venue) : ''}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Recent comms
+  const recentComms = [...comms].reverse().slice(0, 6);
+  if (recentComms.length === 0) {
+    document.getElementById('dash-recent-comms').innerHTML =
+      '<div class="empty-state"><div class="icon">&#128222;</div><p>No communications logged yet.</p></div>';
+  } else {
+    document.getElementById('dash-recent-comms').innerHTML = recentComms.map(c => {
+      const m = getMatter(c.matterId);
+      return `<div class="event-item">
+        <div class="event-info">
+          <div class="event-title">${escapHtml(c.contact)} &mdash; ${escapHtml(c.type)}</div>
+          <div class="event-meta">${m ? escapHtml(m.ref) : '—'} &bull; ${fmtDateTime(c.datetime)} &bull; ${escapHtml(c.direction)}</div>
+          <div style="font-size:0.82rem;color:#374151;margin-top:3px;">${escapHtml(c.summary ? c.summary.slice(0,80) + (c.summary.length > 80 ? '…' : '') : '')}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Active matters table
+  const activeList = matters.filter(m => m.status === 'Active').slice(0, 10);
+  if (activeList.length === 0) {
+    document.getElementById('dash-active-matters').innerHTML =
+      '<div class="empty-state"><div class="icon">&#128196;</div><p>No active matters. <a href="#" onclick="showTab(\'matters\')">Create a matter</a> to begin.</p></div>';
+  } else {
+    document.getElementById('dash-active-matters').innerHTML = `
+      <div class="table-wrap"><table>
+        <thead><tr><th>Reference</th><th>Client</th><th>Type</th><th>Fee Earner</th><th>Opened</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${activeList.map(m => `<tr>
+            <td><strong>${escapHtml(m.ref)}</strong></td>
+            <td>${escapHtml(m.client)}</td>
+            <td>${escapHtml(m.type)}</td>
+            <td>${escapHtml(m.feeEarner)}</td>
+            <td>${fmtDate(m.dateOpened)}</td>
+            <td><button class="btn btn-secondary btn-sm" onclick="viewMatter('${m.id}')">View</button></td>
+          </tr>`).join('')}
+        </tbody>
+      </table></div>
+    `;
+  }
+}
+
+// ===== MATTERS =====
+function openMatterModal(id) {
+  currentEditId.matter = id || null;
+  const matters = load(KEYS.matters);
+  const m = id ? matters.find(x => x.id === id) : null;
+  document.getElementById('matter-modal-title').textContent = id ? 'Edit Matter' : 'New Matter';
+  document.getElementById('m-ref').value          = m ? m.ref : genMatterRef();
+  document.getElementById('m-client').value       = m ? m.client : '';
+  document.getElementById('m-type').value         = m ? m.type : '';
+  document.getElementById('m-status').value       = m ? m.status : 'Active';
+  document.getElementById('m-fee-earner').value   = m ? m.feeEarner : '';
+  document.getElementById('m-opp-sol').value      = m ? m.oppSolicitor : '';
+  document.getElementById('m-court').value        = m ? m.court : '';
+  document.getElementById('m-date-opened').value  = m ? m.dateOpened : today();
+  document.getElementById('m-notes').value        = m ? m.notes : '';
+  openModal('matter-modal');
+}
+function saveMatter() {
+  const client   = document.getElementById('m-client').value.trim();
+  const type     = document.getElementById('m-type').value;
+  const status   = document.getElementById('m-status').value;
+  const feeEarner= document.getElementById('m-fee-earner').value.trim();
+  if (!client) { showToast('Client name is required.', 'error'); return; }
+  if (!type)   { showToast('Case type is required.', 'error'); return; }
+  if (!feeEarner){ showToast('Fee earner is required.', 'error'); return; }
+
+  const matters = load(KEYS.matters);
+  if (currentEditId.matter) {
+    const idx = matters.findIndex(m => m.id === currentEditId.matter);
+    if (idx >= 0) {
+      matters[idx] = { ...matters[idx], client, type, status, feeEarner,
+        oppSolicitor: document.getElementById('m-opp-sol').value.trim(),
+        court:        document.getElementById('m-court').value.trim(),
+        dateOpened:   document.getElementById('m-date-opened').value,
+        notes:        document.getElementById('m-notes').value.trim()
+      };
+    }
+    showToast('Matter updated successfully.', 'success');
+  } else {
+    matters.push({
+      id: genId(), ref: document.getElementById('m-ref').value,
+      client, type, status, feeEarner,
+      oppSolicitor: document.getElementById('m-opp-sol').value.trim(),
+      court:        document.getElementById('m-court').value.trim(),
+      dateOpened:   document.getElementById('m-date-opened').value,
+      notes:        document.getElementById('m-notes').value.trim(),
+      createdAt: new Date().toISOString()
+    });
+    showToast('Matter created successfully.', 'success');
+  }
+  save(KEYS.matters, matters);
+  closeModal('matter-modal');
+  renderMatters();
+  populateMatterSelects();
+}
+function deleteMatter(id) {
+  const m = getMatter(id);
+  showConfirm('Delete Matter', `Delete matter "${m ? m.ref : ''}"? Associated records will not be deleted.`, () => {
+    const matters = load(KEYS.matters).filter(x => x.id !== id);
+    save(KEYS.matters, matters);
+    showToast('Matter deleted.', 'warning');
+    renderMatters();
+    populateMatterSelects();
+    renderDashboard();
+  });
+}
+function viewMatter(id) {
+  currentDetailMatterId = id;
+  const m = getMatter(id);
+  if (!m) return;
+  // Show detail header
+  document.getElementById('matter-detail-header').innerHTML = `
+    <h2>${escapHtml(m.ref)} &mdash; ${escapHtml(m.client)}</h2>
+    <div class="matter-meta">
+      <span>Type: <strong>${escapHtml(m.type)}</strong></span>
+      <span>Status: ${statusBadge(m.status)}</span>
+      <span>Fee Earner: <strong>${escapHtml(m.feeEarner)}</strong></span>
+      ${m.court ? '<span>Court: <strong>' + escapHtml(m.court) + '</strong></span>' : ''}
+      ${m.oppSolicitor ? '<span>Opposing Solicitor: <strong>' + escapHtml(m.oppSolicitor) + '</strong></span>' : ''}
+      <span>Opened: <strong>${fmtDate(m.dateOpened)}</strong></span>
+    </div>
+    ${m.notes ? '<div style="margin-top:10px;font-size:0.85rem;opacity:0.85;">' + escapHtml(m.notes) + '</div>' : ''}
+  `;
+  // Reset detail tabs
+  document.querySelectorAll('.detail-tab').forEach((b,i) => b.classList.toggle('active', i===0));
+  document.querySelectorAll('.detail-panel').forEach((p,i) => p.style.display = i===0 ? 'block' : 'none');
+  renderDetailDocs(id);
+  renderDetailTime(id);
+  renderDetailComms(id);
+  renderDetailCourt(id);
+  // Switch to detail tab
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-matter-detail').classList.add('active');
+  // deactivate nav
+  document.querySelectorAll('#main-nav button').forEach(b => b.classList.remove('active'));
+}
+function showDetailTab(name) {
+  document.querySelectorAll('.detail-tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.detail-panel').forEach(p => p.style.display = 'none');
+  document.getElementById(name).style.display = 'block';
+  // find matching button
+  const map = {'detail-docs':0,'detail-time':1,'detail-comms':2,'detail-court':3};
+  const idx = map[name];
+  const tabs = document.querySelectorAll('.detail-tab');
+  if (tabs[idx]) tabs[idx].classList.add('active');
+}
+
+function renderMatters() {
+  const q      = (document.getElementById('matter-search').value || '').toLowerCase();
+  const fStatus= document.getElementById('matter-filter-status').value;
+  const fType  = document.getElementById('matter-filter-type').value;
+  let matters  = load(KEYS.matters);
+  matters = matters.filter(m => {
+    if (fStatus && m.status !== fStatus) return false;
+    if (fType   && m.type   !== fType)   return false;
+    if (q && !(m.ref.toLowerCase().includes(q) || m.client.toLowerCase().includes(q) ||
+               (m.feeEarner||'').toLowerCase().includes(q))) return false;
+    return true;
+  });
+  matters.sort((a,b) => (b.createdAt||'').localeCompare(a.createdAt||''));
+  const tbody = document.getElementById('matters-tbody');
+  if (matters.length === 0) {
+    tbody.innerHTML = '';
+    document.getElementById('matters-empty').style.display = 'block';
+    return;
+  }
+  document.getElementById('matters-empty').style.display = 'none';
+  tbody.innerHTML = matters.map(m => `<tr>
+    <td><a href="#" style="color:#1a2744;font-weight:700;text-decoration:none;" onclick="viewMatter('${m.id}')">${escapHtml(m.ref)}</a></td>
+    <td>${escapHtml(m.client)}</td>
+    <td>${escapHtml(m.type)}</td>
+    <td>${statusBadge(m.status)}</td>
+    <td>${escapHtml(m.feeEarner)}</td>
+    <td>${fmtDate(m.dateOpened)}</td>
+    <td style="white-space:nowrap;">
+      <button class="btn btn-secondary btn-icon" title="View" onclick="viewMatter('${m.id}')">&#128065;</button>
+      <button class="btn btn-secondary btn-icon" title="Edit" onclick="openMatterModal('${m.id}')">&#9998;</button>
+      <button class="btn btn-danger btn-icon" title="Delete" onclick="deleteMatter('${m.id}')">&#128465;</button>
+    </td>
+  </tr>`).join('');
+}
+
+// ===== DOCUMENTS =====
+function openDocModal(id, prefillMatterId) {
+  currentEditId.doc = id || null;
+  const docs = load(KEYS.documents);
+  const d = id ? docs.find(x => x.id === id) : null;
+  document.getElementById('doc-modal-title').textContent = id ? 'Edit Document' : 'Add Document';
+  populateMatterSelects();
+  document.getElementById('d-matter').value   = d ? d.matterId : (prefillMatterId || '');
+  document.getElementById('d-title').value    = d ? d.title : '';
+  document.getElementById('d-type').value     = d ? d.type : '';
+  document.getElementById('d-version').value  = d ? d.version : '1.0';
+  document.getElementById('d-date').value     = d ? d.date : today();
+  document.getElementById('d-filed-by').value = d ? d.filedBy : '';
+  document.getElementById('d-notes').value    = d ? d.notes : '';
+  openModal('doc-modal');
+}
+function saveDoc() {
+  const matterId = document.getElementById('d-matter').value;
+  const title    = document.getElementById('d-title').value.trim();
+  const type     = document.getElementById('d-type').value;
+  if (!matterId) { showToast('Please select a matter.', 'error'); return; }
+  if (!title)    { showToast('Document title is required.', 'error'); return; }
+  if (!type)     { showToast('Document type is required.', 'error'); return; }
+  const docs = load(KEYS.documents);
+  const record = {
+    matterId, title, type,
+    version:  document.getElementById('d-version').value.trim() || '1.0',
+    date:     document.getElementById('d-date').value,
+    filedBy:  document.getElementById('d-filed-by').value.trim(),
+    notes:    document.getElementById('d-notes').value.trim()
+  };
+  if (currentEditId.doc) {
+    const idx = docs.findIndex(x => x.id === currentEditId.doc);
+    if (idx >= 0) docs[idx] = { ...docs[idx], ...record };
+    showToast('Document updated.', 'success');
+  } else {
+    docs.push({ id: genId(), createdAt: new Date().toISOString(), ...record });
+    showToast('Document added.', 'success');
+  }
+  save(KEYS.documents, docs);
+  closeModal('doc-modal');
+  renderDocs();
+  if (currentDetailMatterId) renderDetailDocs(currentDetailMatterId);
+}
+function deleteDoc(id) {
+  showConfirm('Delete Document', 'Delete this document record? This cannot be undone.', () => {
+    save(KEYS.documents, load(KEYS.documents).filter(x => x.id !== id));
+    showToast('Document deleted.', 'warning');
+    renderDocs();
+    if (currentDetailMatterId) renderDetailDocs(currentDetailMatterId);
+  });
+}
+function renderDocs(filterMatterId) {
+  const q     = (document.getElementById('doc-search') ? document.getElementById('doc-search').value : '').toLowerCase();
+  const fMatter = filterMatterId || (document.getElementById('doc-filter-matter') ? document.getElementById('doc-filter-matter').value : '');
+  const fType   = document.getElementById('doc-filter-type') ? document.getElementById('doc-filter-type').value : '';
+  let docs = load(KEYS.documents);
+  docs = docs.filter(d => {
+    if (fMatter && d.matterId !== fMatter) return false;
+    if (fType   && d.type    !== fType)   return false;
+    if (q && !(d.title.toLowerCase().includes(q) || (d.filedBy||'').toLowerCase().includes(q))) return false;
+    return true;
+  });
+  docs.sort((a,b) => (b.date||'').localeCompare(a.date||''));
+  const tbody = document.getElementById('docs-tbody');
+  if (!tbody) return;
+  if (docs.length === 0) {
+    tbody.innerHTML = '';
+    document.getElementById('docs-empty').style.display = 'block';
+    return;
+  }
+  document.getElementById('docs-empty').style.display = 'none';
+  tbody.innerHTML = docs.map(d => `<tr>
+    <td><strong>${escapHtml(d.title)}</strong></td>
+    <td style="font-size:0.82rem;">${escapHtml(getMatterLabel(d.matterId))}</td>
+    <td>${escapHtml(d.type)}</td>
+    <td>${escapHtml(d.version)}</td>
+    <td>${fmtDate(d.date)}</td>
+    <td>${escapHtml(d.filedBy)}</td>
+    <td style="white-space:nowrap;">
+      <button class="btn btn-secondary btn-icon" onclick="openDocModal('${d.id}')">&#9998;</button>
+      <button class="btn btn-danger btn-icon" onclick="deleteDoc('${d.id}')">&#128465;</button>
+    </td>
+  </tr>`).join('');
+}
+
+// ===== DETAIL: DOCUMENTS =====
+function renderDetailDocs(matterId) {
+  const docs = load(KEYS.documents).filter(d => d.matterId === matterId);
+  docs.sort((a,b) => (b.date||'').localeCompare(a.date||''));
+  const el = document.getElementById('detail-docs');
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-title">Documents
+        <button class="btn btn-primary btn-sm" onclick="openDocModal(null,'${matterId}')">+ Add Document</button>
+      </div>
+      ${docs.length === 0 ? '<div class="empty-state"><div class="icon">&#128193;</div><p>No documents on this matter.</p></div>' :
+        `<div class="table-wrap"><table>
+          <thead><tr><th>Title</th><th>Type</th><th>Version</th><th>Date</th><th>Filed By</th><th>Notes</th><th>Actions</th></tr></thead>
+          <tbody>${docs.map(d => `<tr>
+            <td><strong>${escapHtml(d.title)}</strong></td>
+            <td>${escapHtml(d.type)}</td>
+            <td>${escapHtml(d.version)}</td>
+            <td>${fmtDate(d.date)}</td>
+            <td>${escapHtml(d.filedBy)}</td>
+            <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escapHtml(d.notes)}">${escapHtml(d.notes)}</td>
+            <td style="white-space:nowrap;">
+              <button class="btn btn-secondary btn-icon" onclick="openDocModal('${d.id}')">&#9998;</button>
+              <button class="btn btn-danger btn-icon" onclick="deleteDoc('${d.id}')">&#128465;</button>
+            </td>
+          </tr>`).join('')}</tbody>
+        </table></div>`}
+    </div>`;
+}
+
+// ===== TIME ENTRIES =====
+function openTimeModal(id, prefillMatterId) {
+  currentEditId.time = id || null;
+  const entries = load(KEYS.timeEntries);
+  const e = id ? entries.find(x => x.id === id) : null;
+  document.getElementById('time-modal-title').textContent = id ? 'Edit Time Entry' : 'Log Time Entry';
+  populateMatterSelects();
+  document.getElementById('t-matter').value   = e ? e.matterId : (prefillMatterId || '');
+  document.getElementById('t-earner').value   = e ? e.earner : '';
+  document.getElementById('t-date').value     = e ? e.date : today();
+  document.getElementById('t-hours').value    = e ? e.hours : '';
+  document.getElementById('t-activity').value = e ? e.activity : '';
+  document.getElementById('t-rate').value     = e ? e.rate : '';
+  document.getElementById('t-desc').value     = e ? e.description : '';
+  document.getElementById('t-vat').checked    = e ? !!e.vatApplicable : true;
+  openModal('time-modal');
+}
+function saveTime() {
+  const matterId  = document.getElementById('t-matter').value;
+  const earner    = document.getElementById('t-earner').value.trim();
+  const date      = document.getElementById('t-date').value;
+  const hours     = parseFloat(document.getElementById('t-hours').value);
+  const activity  = document.getElementById('t-activity').value;
+  const rate      = parseFloat(document.getElementById('t-rate').value);
+  if (!matterId)         { showToast('Please select a matter.', 'error'); return; }
+  if (!earner)           { showToast('Fee earner is required.', 'error'); return; }
+  if (!date)             { showToast('Date is required.', 'error'); return; }
+  if (isNaN(hours)||hours<=0){ showToast('Enter a valid number of hours.', 'error'); return; }
+  if (!activity)         { showToast('Activity type is required.', 'error'); return; }
+  if (isNaN(rate)||rate<0){ showToast('Enter a valid hourly rate.', 'error'); return; }
+  const entries = load(KEYS.timeEntries);
+  const record = {
+    matterId, earner, date, hours, activity, rate,
+    description:  document.getElementById('t-desc').value.trim(),
+    vatApplicable: document.getElementById('t-vat').checked
+  };
+  if (currentEditId.time) {
+    const idx = entries.findIndex(x => x.id === currentEditId.time);
+    if (idx >= 0) entries[idx] = { ...entries[idx], ...record };
+    showToast('Time entry updated.', 'success');
+  } else {
+    entries.push({ id: genId(), createdAt: new Date().toISOString(), ...record });
+    showToast('Time entry logged.', 'success');
+  }
+  save(KEYS.timeEntries, entries);
+  closeModal('time-modal');
+  renderTime();
+  renderBillingSummary();
+  if (currentDetailMatterId) renderDetailTime(currentDetailMatterId);
+  populateMatterSelects();
+}
+function deleteTime(id) {
+  showConfirm('Delete Time Entry', 'Delete this time entry? This cannot be undone.', () => {
+    save(KEYS.timeEntries, load(KEYS.timeEntries).filter(x => x.id !== id));
+    showToast('Time entry deleted.', 'warning');
+    renderTime();
+    renderBillingSummary();
+    if (currentDetailMatterId) renderDetailTime(currentDetailMatterId);
+  });
+}
+function renderTime() {
+  const q       = (document.getElementById('time-search').value || '').toLowerCase();
+  const fMatter = document.getElementById('time-filter-matter').value;
+  const fEarner = document.getElementById('time-filter-earner').value;
+  let entries = load(KEYS.timeEntries);
+  entries = entries.filter(e => {
+    if (fMatter && e.matterId !== fMatter) return false;
+    if (fEarner && e.earner  !== fEarner)  return false;
+    if (q && !((e.earner||'').toLowerCase().includes(q) ||
+               (e.activity||'').toLowerCase().includes(q) ||
+               (e.description||'').toLowerCase().includes(q))) return false;
+    return true;
+  });
+  entries.sort((a,b) => (b.date||'').localeCompare(a.date||''));
+  const tbody = document.getElementById('time-tbody');
+  if (entries.length === 0) {
+    tbody.innerHTML = '';
+    document.getElementById('time-empty').style.display = 'block';
+    return;
+  }
+  document.getElementById('time-empty').style.display = 'none';
+  tbody.innerHTML = entries.map(e => {
+    const amt = (e.hours * e.rate).toFixed(2);
+    return `<tr>
+      <td style="font-size:0.82rem;">${escapHtml(getMatterLabel(e.matterId))}</td>
+      <td>${fmtDate(e.date)}</td>
+      <td>${escapHtml(e.earner)}</td>
+      <td>${escapHtml(e.activity)}</td>
+      <td>${e.hours}</td>
+      <td>${fmtCurrency(e.rate)}</td>
+      <td><strong>${fmtCurrency(amt)}</strong></td>
+      <td>${e.vatApplicable ? '<span class="badge badge-active">Yes</span>' : '<span class="badge badge-archived">No</span>'}</td>
+      <td style="white-space:nowrap;">
+        <button class="btn btn-secondary btn-icon" onclick="openTimeModal('${e.id}')">&#9998;</button>
+        <button class="btn btn-danger btn-icon" onclick="deleteTime('${e.id}')">&#128465;</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ===== BILLING SUMMARY =====
+function renderBillingSummary() {
+  populateMatterSelects();
+  const matterId = document.getElementById('billing-matter-select').value;
+  const el = document.getElementById('billing-summary-output');
+  if (!matterId) { el.innerHTML = '<p style="color:#9ca3af;font-size:0.9rem;">Select a matter to view its billing summary.</p>'; return; }
+  const matter = getMatter(matterId);
+  const entries = load(KEYS.timeEntries).filter(e => e.matterId === matterId);
+  entries.sort((a,b) => a.date.localeCompare(b.date));
+  if (entries.length === 0) { el.innerHTML = '<p style="color:#9ca3af;font-size:0.9rem;">No time entries recorded for this matter.</p>'; return; }
+
+  let subtotal = 0, vatTotal = 0;
+  const rows = entries.map(e => {
+    const amt = e.hours * e.rate;
+    const vat = e.vatApplicable ? amt * 0.23 : 0;
+    subtotal += amt; vatTotal += vat;
+    return `<div class="billing-line">
+      <span>${fmtDate(e.date)} &mdash; ${escapHtml(e.activity)} (${e.hours}h @ ${fmtCurrency(e.rate)}/hr) &mdash; ${escapHtml(e.earner)}</span>
+      <span><strong>${fmtCurrency(amt)}</strong>${e.vatApplicable ? ' <span style="font-size:0.75rem;color:#6b7280;">+VAT</span>' : ''}</span>
+    </div>`;
+  }).join('');
+
+  const grandTotal = subtotal + vatTotal;
+  el.innerHTML = `
+    <div class="billing-summary" id="billing-print-area">
+      <div style="margin-bottom:12px;">
+        <strong style="font-size:1rem;color:#1a2744;">${escapHtml(matter.ref)} — ${escapHtml(matter.client)}</strong>
+        <div style="font-size:0.82rem;color:#6b7280;">Billing Summary &bull; Generated ${fmtDate(today())}</div>
+      </div>
+      ${rows}
+      <div class="billing-vat"><span>Subtotal (ex. VAT)</span><span>${fmtCurrency(subtotal)}</span></div>
+      <div class="billing-vat"><span>VAT @ 23%</span><span>${fmtCurrency(vatTotal)}</span></div>
+      <div class="billing-total"><span>Total Due</span><span>${fmtCurrency(grandTotal)}</span></div>
+    </div>`;
+}
+
+// ===== DETAIL: TIME =====
+function renderDetailTime(matterId) {
+  const entries = load(KEYS.timeEntries).filter(e => e.matterId === matterId);
+  entries.sort((a,b) => (b.date||'').localeCompare(a.date||''));
+  let subtotal = 0, vatTotal = 0;
+  entries.forEach(e => {
+    const amt = e.hours * e.rate;
+    subtotal += amt;
+    if (e.vatApplicable) vatTotal += amt * 0.23;
+  });
+  const el = document.getElementById('detail-time');
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-title">Time Entries &amp; Billing
+        <button class="btn btn-primary btn-sm" onclick="openTimeModal(null,'${matterId}')">+ Log Time</button>
+      </div>
+      ${entries.length === 0 ? '<div class="empty-state"><div class="icon">&#9200;</div><p>No time entries for this matter.</p></div>' :
+        `<div class="table-wrap"><table>
+          <thead><tr><th>Date</th><th>Fee Earner</th><th>Activity</th><th>Hours</th><th>Rate</th><th>Amount</th><th>VAT</th><th>Actions</th></tr></thead>
+          <tbody>${entries.map(e => {
+            const amt = e.hours * e.rate;
+            return `<tr>
+              <td>${fmtDate(e.date)}</td>
+              <td>${escapHtml(e.earner)}</td>
+              <td>${escapHtml(e.activity)}</td>
+              <td>${e.hours}</td>
+              <td>${fmtCurrency(e.rate)}</td>
+              <td><strong>${fmtCurrency(amt)}</strong></td>
+              <td>${e.vatApplicable ? 'Yes' : 'No'}</td>
+              <td style="white-space:nowrap;">
+                <button class="btn btn-secondary btn-icon" onclick="openTimeModal('${e.id}')">&#9998;</button>
+                <button class="btn btn-danger btn-icon" onclick="deleteTime('${e.id}')">&#128465;</button>
+              </td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table></div>
+        <div style="margin-top:12px;padding:12px 16px;background:#f8f9fc;border-radius:8px;">
+          <div class="billing-vat"><span>Subtotal (ex. VAT)</span><span>${fmtCurrency(subtotal)}</span></div>
+          <div class="billing-vat"><span>VAT @ 23%</span><span>${fmtCurrency(vatTotal)}</span></div>
+          <div class="billing-total"><span>Total</span><span>${fmtCurrency(subtotal + vatTotal)}</span></div>
+        </div>`}
+    </div>`;
+}
+
+// ===== COMMUNICATIONS =====
+function openCommModal(id, prefillMatterId) {
+  currentEditId.comm = id || null;
+  const comms = load(KEYS.communications);
+  const c = id ? comms.find(x => x.id === id) : null;
+  document.getElementById('comm-modal-title').textContent = id ? 'Edit Communication' : 'Log Communication';
+  populateMatterSelects();
+  document.getElementById('c-matter').value     = c ? c.matterId : (prefillMatterId || '');
+  document.getElementById('c-datetime').value   = c ? c.datetime : todayDatetime();
+  document.getElementById('c-type').value       = c ? c.type : '';
+  document.getElementById('c-direction').value  = c ? c.direction : 'Outbound';
+  document.getElementById('c-contact').value    = c ? c.contact : '';
+  document.getElementById('c-summary').value    = c ? c.summary : '';
+  document.getElementById('c-followup-req').checked   = c ? c.followupRequired : false;
+  document.getElementById('c-followup-date').value    = c ? c.followupDate : '';
+  toggleFollowupDate();
+  openModal('comm-modal');
+}
+function toggleFollowupDate() {
+  const show = document.getElementById('c-followup-req').checked;
+  document.getElementById('c-followup-date-group').style.display = show ? 'block' : 'none';
+}
+function saveComm() {
+  const matterId  = document.getElementById('c-matter').value;
+  const datetime  = document.getElementById('c-datetime').value;
+  const type      = document.getElementById('c-type').value;
+  const contact   = document.getElementById('c-contact').value.trim();
+  const summary   = document.getElementById('c-summary').value.trim();
+  if (!matterId) { showToast('Please select a matter.', 'error'); return; }
+  if (!datetime) { showToast('Date/time is required.', 'error'); return; }
+  if (!type)     { showToast('Communication type is required.', 'error'); return; }
+  if (!contact)  { showToast('Contact name is required.', 'error'); return; }
+  if (!summary)  { showToast('Summary is required.', 'error'); return; }
+  const comms = load(KEYS.communications);
+  const record = {
+    matterId, datetime, type,
+    direction:       document.getElementById('c-direction').value,
+    contact, summary,
+    followupRequired: document.getElementById('c-followup-req').checked,
+    followupDate:    document.getElementById('c-followup-date').value
+  };
+  if (currentEditId.comm) {
+    const idx = comms.findIndex(x => x.id === currentEditId.comm);
+    if (idx >= 0) comms[idx] = { ...comms[idx], ...record };
+    showToast('Communication updated.', 'success');
+  } else {
+    comms.push({ id: genId(), createdAt: new Date().toISOString(), ...record });
+    showToast('Communication logged.', 'success');
+  }
+  save(KEYS.communications, comms);
+  closeModal('comm-modal');
+  renderComms();
+  if (currentDetailMatterId) renderDetailComms(currentDetailMatterId);
+}
+function deleteComm(id) {
+  showConfirm('Delete Communication', 'Delete this communication record? This cannot be undone.', () => {
+    save(KEYS.communications, load(KEYS.communications).filter(x => x.id !== id));
+    showToast('Communication deleted.', 'warning');
+    renderComms();
+    if (currentDetailMatterId) renderDetailComms(currentDetailMatterId);
+  });
+}
+function renderComms() {
+  const q       = (document.getElementById('comm-search').value || '').toLowerCase();
+  const fMatter = document.getElementById('comm-filter-matter').value;
+  const fType   = document.getElementById('comm-filter-type').value;
+  let comms = load(KEYS.communications);
+  comms = comms.filter(c => {
+    if (fMatter && c.matterId !== fMatter) return false;
+    if (fType   && c.type    !== fType)   return false;
+    if (q && !((c.contact||'').toLowerCase().includes(q) ||
+               (c.summary||'').toLowerCase().includes(q))) return false;
+    return true;
+  });
+  comms.sort((a,b) => (b.datetime||'').localeCompare(a.datetime||''));
+  const tbody = document.getElementById('comms-tbody');
+  if (comms.length === 0) {
+    tbody.innerHTML = '';
+    document.getElementById('comms-empty').style.display = 'block';
+    return;
+  }
+  document.getElementById('comms-empty').style.display = 'none';
+  tbody.innerHTML = comms.map(c => `<tr>
+    <td style="font-size:0.82rem;">${escapHtml(getMatterLabel(c.matterId))}</td>
+    <td style="white-space:nowrap;">${fmtDateTime(c.datetime)}</td>
+    <td>${escapHtml(c.type)}</td>
+    <td><span class="badge ${c.direction==='Inbound'?'badge-active':'badge-pending'}">${escapHtml(c.direction)}</span></td>
+    <td>${escapHtml(c.contact)}</td>
+    <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escapHtml(c.summary)}">${escapHtml(c.summary)}</td>
+    <td>${c.followupRequired ? '<span class="badge badge-pending">Yes — ' + fmtDate(c.followupDate) + '</span>' : '<span class="badge badge-archived">No</span>'}</td>
+    <td style="white-space:nowrap;">
+      <button class="btn btn-secondary btn-icon" onclick="openCommModal('${c.id}')">&#9998;</button>
+      <button class="btn btn-danger btn-icon" onclick="deleteComm('${c.id}')">&#128465;</button>
+    </td>
+  </tr>`).join('');
+}
+
+// ===== DETAIL: COMMS =====
+function renderDetailComms(matterId) {
+  const comms = load(KEYS.communications).filter(c => c.matterId === matterId);
+  comms.sort((a,b) => (b.datetime||'').localeCompare(a.datetime||''));
+  const el = document.getElementById('detail-comms');
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-title">Communication Log
+        <button class="btn btn-primary btn-sm" onclick="openCommModal(null,'${matterId}')">+ Log Communication</button>
+      </div>
+      ${comms.length === 0 ? '<div class="empty-state"><div class="icon">&#128222;</div><p>No communications recorded for this matter.</p></div>' :
+        `<div class="table-wrap"><table>
+          <thead><tr><th>Date/Time</th><th>Type</th><th>Direction</th><th>Contact</th><th>Summary</th><th>Follow-up</th><th>Actions</th></tr></thead>
+          <tbody>${comms.map(c => `<tr>
+            <td style="white-space:nowrap;">${fmtDateTime(c.datetime)}</td>
+            <td>${escapHtml(c.type)}</td>
+            <td><span class="badge ${c.direction==='Inbound'?'badge-active':'badge-pending'}">${escapHtml(c.direction)}</span></td>
+            <td>${escapHtml(c.contact)}</td>
+            <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escapHtml(c.summary)}">${escapHtml(c.summary)}</td>
+            <td>${c.followupRequired ? fmtDate(c.followupDate) : '—'}</td>
+            <td style="white-space:nowrap;">
+              <button class="btn btn-secondary btn-icon" onclick="openCommModal('${c.id}')">&#9998;</button>
+              <button class="btn btn-danger btn-icon" onclick="deleteComm('${c.id}')">&#128465;</button>
+            </td>
+          </tr>`).join('')}</tbody>
+        </table></div>`}
+    </div>`;
+}
+
+// ===== COURT DATES =====
+function openCourtModal(id, prefillMatterId) {
+  currentEditId.court = id || null;
+  const courts = load(KEYS.courtDates);
+  const c = id ? courts.find(x => x.id === id) : null;
+  document.getElementById('court-modal-title').textContent = id ? 'Edit Court Date / Deadline' : 'Add Court Date / Deadline';
+  populateMatterSelects();
+  document.getElementById('cd-matter').value = c ? c.matterId : (prefillMatterId || '');
+  document.getElementById('cd-title').value  = c ? c.title : '';
+  document.getElementById('cd-type').value   = c ? c.type : '';
+  document.getElementById('cd-status').value = c ? c.status : 'Upcoming';
+  document.getElementById('cd-date').value   = c ? c.date : today();
+  document.getElementById('cd-time').value   = c ? c.time : '';
+  document.getElementById('cd-venue').value  = c ? c.venue : '';
+  document.getElementById('cd-judge').value  = c ? c.judge : '';
+  document.getElementById('cd-notes').value  = c ? c.notes : '';
+  openModal('court-modal');
+}
+function saveCourtDate() {
+  const matterId = document.getElementById('cd-matter').value;
+  const title    = document.getElementById('cd-title').value.trim();
+  const type     = document.getElementById('cd-type').value;
+  const date     = document.getElementById('cd-date').value;
+  if (!matterId) { showToast('Please select a matter.', 'error'); return; }
+  if (!title)    { showToast('Event title is required.', 'error'); return; }
+  if (!type)     { showToast('Event type is required.', 'error'); return; }
+  if (!date)     { showToast('Date is required.', 'error'); return; }
+  const courts = load(KEYS.courtDates);
+  const record = {
+    matterId, title, type, date,
+    status: document.getElementById('cd-status').value,
+    time:   document.getElementById('cd-time').value,
+    venue:  document.getElementById('cd-venue').value.trim(),
+    judge:  document.getElementById('cd-judge').value.trim(),
+    notes:  document.getElementById('cd-notes').value.trim()
+  };
+  if (currentEditId.court) {
+    const idx = courts.findIndex(x => x.id === currentEditId.court);
+    if (idx >= 0) courts[idx] = { ...courts[idx], ...record };
+    showToast('Event updated.', 'success');
+  } else {
+    courts.push({ id: genId(), createdAt: new Date().toISOString(), ...record });
+    showToast('Event added.', 'success');
+  }
+  save(KEYS.courtDates, courts);
+  closeModal('court-modal');
+  renderCourt();
+  if (currentDetailMatterId) renderDetailCourt(currentDetailMatterId);
+}
+function deleteCourtDate(id) {
+  showConfirm('Delete Event', 'Delete this court date / deadline? This cannot be undone.', () => {
+    save(KEYS.courtDates, load(KEYS.courtDates).filter(x => x.id !== id));
+    showToast('Event deleted.', 'warning');
+    renderCourt();
+    if (currentDetailMatterId) renderDetailCourt(currentDetailMatterId);
+  });
+}
+
+function getEventRowClass(c) {
+  if (c.status === 'Completed' || c.status === 'Vacated') return '';
+  const todayStr = today();
+  if (c.date < todayStr) return 'event-overdue';
+  if (c.date === todayStr) return 'event-today';
+  return 'event-upcoming';
+}
+
+function renderCourt() {
+  const q       = (document.getElementById('court-search').value || '').toLowerCase();
+  const fMatter = document.getElementById('court-filter-matter').value;
+  const fStatus = document.getElementById('court-filter-status').value;
+  let courts = load(KEYS.courtDates);
+  courts = courts.filter(c => {
+    if (fMatter && c.matterId !== fMatter) return false;
+    if (fStatus && c.status  !== fStatus)  return false;
+    if (q && !((c.title||'').toLowerCase().includes(q) ||
+               (c.venue||'').toLowerCase().includes(q) ||
+               (c.type||'').toLowerCase().includes(q))) return false;
+    return true;
+  });
+  courts.sort((a,b) => a.date.localeCompare(b.date));
+  const tbody = document.getElementById('court-tbody');
+  if (courts.length === 0) {
+    tbody.innerHTML = '';
+    document.getElementById('court-empty').style.display = 'block';
+    return;
+  }
+  document.getElementById('court-empty').style.display = 'none';
+  tbody.innerHTML = courts.map(c => {
+    const rowClass = getEventRowClass(c);
+    return `<tr class="${rowClass}">
+      <td style="font-size:0.82rem;">${escapHtml(getMatterLabel(c.matterId))}</td>
+      <td><strong>${escapHtml(c.title)}</strong>${c.judge ? '<br><small style="color:#6b7280;">Judge: ' + escapHtml(c.judge) + '</small>' : ''}</td>
+      <td>${escapHtml(c.type)}</td>
+      <td style="white-space:nowrap;">${fmtDate(c.date)}</td>
+      <td>${c.time || '—'}</td>
+      <td>${escapHtml(c.venue) || '—'}</td>
+      <td>${statusBadge(c.status)}</td>
+      <td style="white-space:nowrap;">
+        <button class="btn btn-secondary btn-icon" onclick="openCourtModal('${c.id}')">&#9998;</button>
+        <button class="btn btn-danger btn-icon" onclick="deleteCourtDate('${c.id}')">&#128465;</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ===== DETAIL: COURT DATES =====
+function renderDetailCourt(matterId) {
+  const courts = load(KEYS.courtDates).filter(c => c.matterId === matterId);
+  courts.sort((a,b) => a.date.localeCompare(b.date));
+  const el = document.getElementById('detail-court');
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-title">Court Dates &amp; Deadlines
+        <button class="btn btn-primary btn-sm" onclick="openCourtModal(null,'${matterId}')">+ Add Event</button>
+      </div>
+      ${courts.length === 0 ? '<div class="empty-state"><div class="icon">&#9878;</div><p>No court dates or deadlines for this matter.</p></div>' :
+        `<div class="table-wrap"><table>
+          <thead><tr><th>Event</th><th>Type</th><th>Date</th><th>Time</th><th>Venue</th><th>Judge</th><th>Status</th><th>Notes</th><th>Actions</th></tr></thead>
+          <tbody>${courts.map(c => {
+            const rowClass = getEventRowClass(c);
+            return `<tr class="${rowClass}">
+              <td><strong>${escapHtml(c.title)}</strong></td>
+              <td>${escapHtml(c.type)}</td>
+              <td style="white-space:nowrap;">${fmtDate(c.date)}</td>
+              <td>${c.time || '—'}</td>
+              <td>${escapHtml(c.venue) || '—'}</td>
+              <td>${escapHtml(c.judge) || '—'}</td>
+              <td>${statusBadge(c.status)}</td>
+              <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escapHtml(c.notes)}">${escapHtml(c.notes)||'—'}</td>
+              <td style="white-space:nowrap;">
+                <button class="btn btn-secondary btn-icon" onclick="openCourtModal('${c.id}')">&#9998;</button>
+                <button class="btn btn-danger btn-icon" onclick="deleteCourtDate('${c.id}')">&#128465;</button>
+              </td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table></div>`}
+    </div>`;
+}
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', () => {
+  // Set header date
+  document.getElementById('header-date').textContent =
+    new Date().toLocaleDateString('en-IE', { weekday:'short', day:'2-digit', month:'long', year:'numeric' });
+  // Initial render
+  populateMatterSelects();
+  renderDashboard();
+});
+</script>
+</body>
+</html>

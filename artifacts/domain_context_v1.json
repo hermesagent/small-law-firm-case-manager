@@ -1,0 +1,54 @@
+{
+  "artifact_type": "domain_context",
+  "version": "1.0",
+  "domain": "Irish small-firm solicitor practice management",
+  "key_findings": [
+    "Keyhouse is the dominant incumbent in Ireland (largest market share among Top 500 Irish law firms); any 'lite' tool must feel familiar to solicitors who have seen Keyhouse.",
+    "Irish solicitors say 'file' not 'case/matter', 'client account' not 'trust account', and 'outlays' not 'disbursements' \u2014 use Irish legal vernacular throughout the UI.",
+    "Currency must be Euro (\u20ac); VAT at 23% applies to solicitor professional fees and must be line-itemable on invoices.",
+    "Solicitors Accounts Regulations 2023 (S.I. 118/2023) tightly regulate client money \u2014 a static tool MUST NOT present itself as handling actual client funds; billing module should be clearly labelled a tracker/draft only.",
+    "GDPR applies fully: solicitors are data controllers; the tool storing client data in-browser (localStorage) must include an export-all and clear-all function to honour data portability and erasure rights.",
+    "Irish courts use a term-based calendar (Michaelmas, Hilary, Easter, Trinity terms) \u2014 court date tracking should accommodate this and support DD/MM/YYYY date format.",
+    "The LSRA (Legal Services Regulatory Authority) oversees complaints and standards under the Legal Services Regulation Act 2015 \u2014 the tool must not imply it satisfies any regulatory compliance obligation.",
+    "AML/CDD (Customer Due Diligence) is mandatory before taking on clients under the Criminal Justice (Money Laundering) Act 2010 \u2014 a client intake checklist field would be valued but must be framed as a reminder, not a compliance solution.",
+    "Many small Irish firms still operate on Word + Outlook + shared drives; the tool must be fully offline-capable and launchable as a local file (file:// protocol) \u2014 avoid any fetch/CORS dependencies.",
+    "The Courts Service of Ireland launched an online UCMS case-tracking portal (piloting Circuit Court family cases, 2023+) \u2014 future integration point worth noting in UI tooltips."
+  ],
+  "market_context": "The Irish legal software market is dominated by Keyhouse (Dublin-based, largest share among top 500 firms) and Dye & Durham (formerly known as Legalinx/InfoTrack in Ireland). ALB by Advanced Ireland serves mid-size firms. Global SaaS players (Clio, MyCase, Smokeball) have limited Irish-specific penetration due to lack of Irish court/VAT/accounts localisation. The addressable market is ~2,200 active solicitor firms (Law Society 2025 data), the majority being sole practitioners or 2\u20135 partner firms that cannot justify Keyhouse licensing costs (typically \u20ac3,000\u2013\u20ac8,000/year). High ARPU is realistic given willingness to pay among fee earners with \u20ac200\u2013\u20ac400/hr billing rates. The gap is a low-friction, locally-compliant tool that does not require IT setup.",
+  "regulations": [
+    "Solicitors Acts 1954\u20132015 (as amended) \u2014 primary legislation governing Irish solicitors",
+    "Legal Services Regulation Act 2015 \u2014 established LSRA; governs conduct, complaints, and new business structures (LLPs)",
+    "Solicitors Accounts Regulations 2023 (S.I. No. 118/2023) \u2014 strict rules on client money, quarterly balancing, 7-day deficit notification to Law Society",
+    "Solicitors (Interest on Clients' Moneys) Regulations 1995 \u2014 interest obligations on client funds held",
+    "GDPR (EU 2016/679) as enacted in Ireland via Data Protection Acts 1988\u20132018 \u2014 solicitors are data controllers; client data requires lawful basis, privacy notice, and must support erasure/portability",
+    "Criminal Justice (Money Laundering and Terrorist Financing) Acts 2010\u20132021 \u2014 mandatory CDD before client onboarding; record-keeping obligations",
+    "Statute of Limitations Act 1957 (as amended) \u2014 critical date tracking is legally significant; missing limitation dates is a primary source of negligence claims",
+    "Courts and Civil Law (Miscellaneous Provisions) Act 2023 \u2014 recent procedural updates including e-filing pilots"
+  ],
+  "terminology": {
+    "File": "Irish term for a client matter or case (not 'case' or 'matter' in common usage)",
+    "Outlay": "Irish term for a disbursement \u2014 a cost paid on behalf of a client (e.g. court fees, stamp duty)",
+    "Client account": "Segregated bank account holding client money; regulated under SAR 2023 (equivalent of 'trust account')",
+    "Undertaking": "A binding promise by a solicitor to a third party (e.g. bank); breach is a serious disciplinary matter",
+    "Statute of Limitations date": "The deadline by which a legal action must be commenced; missing it is a critical negligence risk",
+    "Folio": "Land Registry title reference used in conveyancing files",
+    "Practising certificate": "Annual certificate issued by the Law Society required to practise; renewed online each year",
+    "LSRA": "Legal Services Regulatory Authority \u2014 independent regulator for complaints and standards",
+    "Court terms": "The Irish court year is divided into four terms: Michaelmas (Oct\u2013Dec), Hilary (Jan\u2013Mar), Easter (Apr\u2013May), Trinity (Jun\u2013Jul)",
+    "VAT on fees": "Solicitors charge VAT at 23% on professional fees; outlays are typically VAT-exempt pass-throughs",
+    "CDD": "Customer Due Diligence \u2014 AML identity verification required before acting for a new client",
+    "Precedent": "Template legal document used repeatedly across similar files"
+  },
+  "key_players": [
+    "Keyhouse (Dublin) \u2014 market-leading Irish practice management suite; benchmark for feature expectations",
+    "Dye & Durham Ireland \u2014 document/search services integrated into practice workflows",
+    "ALB by Advanced Ireland \u2014 mid-market practice management",
+    "Clio (Canada/global) \u2014 SaaS leader globally; limited Irish localisation",
+    "Smokeball \u2014 AU/US-focused; not widely used in Ireland",
+    "Law Society of Ireland (lawsociety.ie) \u2014 regulatory and guidance body; provides GDPR templates and accounts guidance",
+    "LSRA (lsra.ie) \u2014 complaints and conduct regulator",
+    "Courts Service of Ireland (courts.ie) \u2014 operates UCMS, online case tracking portal (pilot stage 2025\u201326)",
+    "Revenue Commissioners (revenue.ie) \u2014 Irish tax authority; VAT and stamp duty relevant to conveyancing files"
+  ],
+  "researcher_notes": "1. Because this is a static HTML/JS tool with localStorage only, it CANNOT legally serve as a compliant client accounting system \u2014 the billing module must be clearly scoped as a time-and-fee tracker, with a prominent disclaimer that it does not constitute a regulated client account ledger. 2. localStorage has a ~5\u201310 MB browser limit; for a firm with hundreds of files this may be tight \u2014 consider JSON export/import as a core feature to avoid data loss. 3. The tool should use DD/MM/YYYY date format and \u20ac currency throughout \u2014 hardcode these, do not rely on browser locale. 4. A 'Statute of Limitations reminder' field on each file is a high-value differentiator and risk-management feature Irish solicitors will immediately appreciate. 5. Research was conducted March 2026; Solicitors Accounts Regulations 2023 are the current operative rules \u2014 verify S.I. 118/2023 has not been further amended before finalising any compliance-adjacent copy in the UI."
+}

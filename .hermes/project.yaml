@@ -1,0 +1,12 @@
+created_at: '2026-03-28T09:00:01.704853+00:00'
+directive: "Build a web tool: Small Law Firm Case Manager\n\n\u201CClio-lite for Irish\
+  \ solicitors\u201D\r\nCore:\r\nCase tracking\r\nDocument management\r\nTime tracking\
+  \ + billing\r\nClient communication logs\r\nCourt date tracking\r\nWhy:\r\nMany\
+  \ firms still use Word + folders + email chaos\r\nHigh ARPU potential\n\nRequirements:\n\
+  - Single-page web tool, self-contained HTML/CSS/JS\n- No external database or auth\
+  \ required\n- Must work as a static file served at a path URL\n- Include clear usage\
+  \ instructions on the page"
+name: Small Law Firm Case Manager
+phase: CREATED
+project_id: 01KMSTQY9834FR9Q97EDSM2PKQ
+requestor_email: paul@dolan.ie

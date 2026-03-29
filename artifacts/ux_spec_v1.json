@@ -1,0 +1,156 @@
+{
+  "artifact_type": "ux_spec",
+  "version": "1.0",
+  "target_users": [
+    {
+      "name": "The Solicitor (Primary User)",
+      "description": "A qualified Irish solicitor working in a small firm (1\u20135 fee earners). Comfortable with email and basic office software but not a developer. Manages their own caseload day-to-day, including client contact, court appearances, and billing. May be the firm principal or a salaried solicitor.",
+      "goals": [
+        "Quickly find the status of any active matter without digging through folders or emails",
+        "Log time against a matter immediately after a call or meeting, before it is forgotten",
+        "Know what court sittings and deadlines are coming up this week and next",
+        "Produce a clean billing summary to send (or print) to a client at month-end",
+        "Keep a reliable audit trail of all client communications in one place"
+      ],
+      "pain_points": [
+        "Currently splits information across Word documents, email threads, and paper diaries \u2014 nothing is joined up",
+        "Loses billable time because entries are not logged promptly",
+        "Misses filing deadlines or court dates that were only noted in a personal calendar",
+        "Billing summaries take too long to compile manually from scattered notes",
+        "Has no confidence that a communication log is complete if a dispute arises"
+      ]
+    },
+    {
+      "name": "The Legal Secretary / Practice Administrator",
+      "description": "A non-legally-qualified staff member who supports one or more solicitors. Opens and closes files, records correspondence, updates matter status, and assists with billing. Likely the heaviest daily user of the tool for data entry tasks.",
+      "goals": [
+        "Create new matters and keep matter metadata up to date without needing the solicitor",
+        "Record incoming and outgoing correspondence against the correct matter quickly",
+        "Print a clean billing summary on request without reformatting anything",
+        "See all upcoming court dates and deadlines in one place to manage the diary"
+      ],
+      "pain_points": [
+        "Wastes time searching across multiple locations to find the right file or correspondence",
+        "Has to ask the solicitor for matter details that should be self-evident from the system",
+        "Billing compilation is error-prone when pulling from handwritten time sheets"
+      ]
+    }
+  ],
+  "key_flows": [
+    {
+      "name": "Create a New Matter",
+      "steps": [
+        "User opens the application; the default view is the Matters list.",
+        "User clicks 'New Matter' button (prominently placed, top of Matters panel).",
+        "A form appears (inline or modal) with fields: Matter Reference (auto-suggested), Client Name, Case Type (dropdown: Conveyancing, Litigation, Probate, Family, Commercial, Other), Status (Active/Pending/Closed), Assigned Fee Earner, and optional Notes.",
+        "User completes required fields and clicks 'Save Matter'.",
+        "New matter appears at the top of the Matters list with its reference, client name, status badge, and assigned fee earner visible.",
+        "User can immediately click into the matter to access all five sub-modules."
+      ],
+      "notes": "Matter Reference should auto-generate a suggestion (e.g. year + sequential number: 2026-001) but remain editable. All fields persist to localStorage on save. A non-technical solicitor must be able to complete this flow within 2 minutes."
+    },
+    {
+      "name": "Log a Time Entry",
+      "steps": [
+        "User navigates to a matter (from Matters list or global search).",
+        "User selects the 'Time & Billing' tab within the matter view.",
+        "User clicks 'Add Time Entry'.",
+        "A form appears with fields: Date (defaults to today), Fee Earner, Description of Work, Duration (hours and minutes, or decimal hours), Rate (\u20ac/hr, pre-filled from a default rate if set), and optionally a Disbursement flag.",
+        "User saves the entry; it appears immediately in the time log table for that matter.",
+        "Running total (hours and \u20ac) is updated and displayed at the top of the Time & Billing tab."
+      ],
+      "notes": "Rate should be pre-fillable at matter level to avoid per-entry repetition. Time entries must be editable and deletable. The billing summary is generated from these entries."
+    },
+    {
+      "name": "Produce and Print a Billing Summary",
+      "steps": [
+        "User is in the 'Time & Billing' tab of a matter.",
+        "User clicks 'View Billing Summary'.",
+        "A formatted summary panel renders on screen: firm name placeholder, client name, matter reference, date range, itemised time entries (date, description, duration, rate, amount), subtotal, VAT line (23% toggle), and total.",
+        "User reviews the summary for accuracy.",
+        "User clicks 'Print' \u2014 this triggers window.print(); the summary renders cleanly (no nav or chrome) via CSS @media print rules.",
+        "User can return to the matter view via a 'Back' or 'Close' action."
+      ],
+      "notes": "PDF export is out of scope; browser print to PDF is the intended workaround and must be documented in the help section. Print stylesheet must hide all navigation, tabs, and UI chrome."
+    },
+    {
+      "name": "Record a Court Date or Deadline",
+      "steps": [
+        "User navigates to the 'Court Dates' tab within a matter, or accesses the global 'Upcoming Dates' dashboard panel.",
+        "User clicks 'Add Court Date / Deadline'.",
+        "Form fields: Date, Time (optional), Court / Venue, Type (dropdown: Hearing, Mention, Trial, Filing Deadline, Statutory Limit, Other), Description, and Counsel (free text, optional).",
+        "User saves; the entry is added to the matter's court dates list and surfaces in the global upcoming dates view.",
+        "Dates within the next 7 days are visually highlighted (e.g. amber/red badge) in both the per-matter tab and the dashboard."
+      ],
+      "notes": "The global upcoming dates panel should be visible on the dashboard/home view without requiring navigation into individual matters. Sort order: chronological ascending."
+    },
+    {
+      "name": "Log a Client Communication",
+      "steps": [
+        "User navigates to the 'Communications' tab within a matter.",
+        "User clicks 'Add Entry'.",
+        "Form fields: Date/Time (defaults to now), Type (dropdown: Phone Call, Email, Letter In, Letter Out, Meeting, Other), Direction (Inbound/Outbound, where applicable), Summary / Notes (multi-line text), and Fee Earner.",
+        "User saves; the entry is added chronologically to the communications log for that matter.",
+        "All entries are displayed in reverse-chronological order (most recent first) with date, type, direction, and summary visible at a glance."
+      ],
+      "notes": "This log serves as an audit trail. Entries should be editable but deletions should require a confirmation step to prevent accidental data loss."
+    },
+    {
+      "name": "Attach a Document Reference",
+      "steps": [
+        "User navigates to the 'Documents' tab within a matter.",
+        "User clicks 'Add Document Record'.",
+        "Form fields: Document Name / File Name, Document Type (dropdown: Pleading, Correspondence, Contract, Court Order, Counsel Opinion, Other), Date, Version (optional), and Notes.",
+        "User saves; the record appears in the documents list for that matter.",
+        "Documents can be searched/filtered by type or date within the tab."
+      ],
+      "notes": "No binary file upload; this is metadata only. The document name field should support free text so users can paste exact file names from their local folder structure for easy retrieval."
+    },
+    {
+      "name": "Find a Matter via Search",
+      "steps": [
+        "User types in the global search bar (persistently visible in the header or top of the sidebar).",
+        "Results filter in real time against matter reference, client name, and case type.",
+        "User clicks a result to open the matter detail view directly.",
+        "Search clears on navigation away."
+      ],
+      "notes": "Search must be client-side and instant \u2014 no server round-trip. Minimum viable: filter the matters list live as the user types."
+    },
+    {
+      "name": "Access the Help / How to Use Section",
+      "steps": [
+        "A 'How to Use' link or '?' icon is permanently visible in the header or sidebar.",
+        "Clicking it reveals an inline collapsible section or scrolls to a pinned help panel.",
+        "The help section contains a brief description of each of the five modules with step-by-step instructions.",
+        "No external link or documentation file is required \u2014 all content is embedded in the HTML."
+      ],
+      "notes": "Help content must be self-contained in the HTML file. It should be discoverable within 10 seconds of a first-time user opening the tool."
+    }
+  ],
+  "ui_patterns": [
+    "Single-page application layout: persistent left sidebar (or top nav) for module/section switching; main content area renders the active module without full page reloads.",
+    "Matters list as the home/default view: tabular or card list of all matters, sortable by status, client name, or date modified. Active matters shown first by default.",
+    "Per-matter detail view with tabbed navigation across the five modules: Overview, Documents, Time & Billing, Communications, Court Dates. Tab labels use Irish legal terminology.",
+    "Inline forms preferred over full-page modals for data entry \u2014 keep the user in context. Use a slide-down or expand-in-place form directly below the 'Add' button.",
+    "Status badges (colour-coded pill labels) for matter status: Active (green), Pending (amber), Closed (grey). Use consistent colour coding throughout.",
+    "Upcoming court dates widget on the dashboard/home view: a compact chronological list showing the next 7\u201314 days across all matters. Overdue items in red, imminent (\u22643 days) in amber.",
+    "Billing summary rendered as a distinct print-optimised panel. Use a clean, minimal table layout. Add a CSS @media print rule to hide all navigation, sidebars, and action buttons.",
+    "Confirmation dialogs (simple browser confirm() or inline warning) before any destructive action (delete entry, close matter).",
+    "Form fields use descriptive Irish legal labels: 'Matter Reference', 'Fee Earner', 'Counsel', 'Court Sitting', 'Solicitor on Record', etc. Tooltips or placeholder text provide brief guidance.",
+    "Persistent global search bar at the top of the page. Filters the matters list live as the user types; results show matter reference, client name, and status.",
+    "Collapsible 'How to Use' help section anchored at the bottom of the sidebar or accessible via a '?' button in the header. Expand/collapse with a single click.",
+    "Data entry dates default to today to reduce friction. Time entry durations accept both HH:MM and decimal (e.g. 1.5) formats.",
+    "Empty states: each tab should show a friendly prompt (e.g. 'No court dates recorded yet \u2014 click Add to get started') rather than a blank panel.",
+    "Responsive layout: the tool should be usable on a 1024px-wide laptop screen as the minimum target. No mobile-first requirement, but avoid fixed pixel widths that break at common desktop resolutions."
+  ],
+  "accessibility_requirements": [
+    "All form inputs must have associated <label> elements (not just placeholder text) to support screen readers.",
+    "Keyboard navigation must work for all primary actions: Tab through form fields, Enter to submit, Escape to cancel/close a form.",
+    "Colour is not the sole indicator of status \u2014 status badges must include a text label in addition to colour (e.g. a green badge that also reads 'Active').",
+    "Sufficient colour contrast: text and UI elements must meet WCAG AA contrast ratios (4.5:1 for normal text, 3:1 for large text) against their backgrounds.",
+    "Focus indicators must be visible when navigating by keyboard \u2014 do not suppress the default browser outline without providing a custom alternative.",
+    "Confirmation dialogs (delete/close actions) must be operable by keyboard alone.",
+    "The help section must be reachable via keyboard navigation without requiring a mouse click."
+  ],
+  "designer_notes": "This tool targets non-technical solicitors and legal secretaries in small Irish firms who need a zero-setup, zero-training-overhead replacement for ad-hoc Word/email workflows. The overriding design principle is speed-to-first-value: a user must be able to create a matter, log time, and add a court date within 5 minutes of opening the file for the first time, with no external documentation. \n\nAll terminology must use Irish legal conventions consistently: 'matter' (not 'case' or 'file' in isolation), 'solicitor', 'counsel', 'fee earner', 'court sitting', 'VAT' (not 'tax'). \n\nBecause all persistence is via localStorage and there is no backend, the UI should make data safety visible \u2014 e.g. a subtle 'Saved' indicator after every write operation reassures non-technical users that their data is not lost. \n\nThe billing summary and print flow is the highest-stakes output for the user \u2014 mistakes here affect client relationships. Keep the billing summary view read-only and clearly distinct from the editing interface. \n\nAvoid over-engineering the UI: a clean, professional appearance inspired by simple legal practice management tools (not consumer apps) is appropriate. Neutral colours (off-white backgrounds, dark text, one accent colour for actions) will feel professional to the target audience. \n\nSince this is a single HTML file with no build step, all JS and CSS must be inline. The developer should structure the JS as a simple state machine or module pattern \u2014 avoid framework dependencies. Use vanilla JS DOM manipulation and localStorage APIs throughout."
+}

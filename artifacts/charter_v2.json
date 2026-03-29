@@ -1,0 +1,108 @@
+{
+  "artifact_type": "charter",
+  "version": "1.0",
+  "title": "Small Law Firm Case Manager \u2013 Clio-lite for Irish Solicitors",
+  "vision": "Provide small Irish solicitor firms with a lightweight, self-contained browser-based case management tool that replaces the chaos of Word documents, shared folders, and email threads with a single, zero-infrastructure application consolidating case tracking, document management, time and billing, client communications, and court date scheduling \u2014 enabling even the smallest practice to operate with the organisation of a large firm.",
+  "objectives": [
+    "Deliver a fully self-contained single-page HTML/CSS/JS application that requires no backend server, database, or authentication infrastructure to operate.",
+    "Implement end-to-end case tracking so solicitors can create, update, and close matters with associated metadata including client name, case type, status, and assigned fee earner.",
+    "Provide document management capability enabling solicitors to attach file references, upload notes, and record document versions against individual matters.",
+    "Deliver integrated time tracking and billing so fee earners can log time entries against matters and produce formatted billing summaries suitable for client invoicing.",
+    "Include a per-matter client communication log recording calls, emails, letters, and meeting notes in chronological order to maintain a complete audit trail.",
+    "Implement a court date and deadline tracker surfacing upcoming hearings, filing deadlines, and statutory time limits in a clear calendar or list view.",
+    "Persist all data to browser localStorage so the application retains state across sessions without requiring any server-side component.",
+    "Ensure the application operates correctly when served as a static file at any sub-path URL, using only relative asset references.",
+    "Embed clear, contextual usage instructions directly within the page to allow a non-technical solicitor to begin using the tool within minutes of opening it."
+  ],
+  "stakeholders": [
+    {
+      "role": "Principal Solicitor / Practice Owner",
+      "responsibilities": [
+        "Define practice-specific workflows and Irish legal terminology requirements.",
+        "Champion adoption of the tool across the firm.",
+        "Validate that billing summaries and matter records meet Irish Law Society standards.",
+        "Provide final sign-off on feature scope and usability."
+      ]
+    },
+    {
+      "role": "Fee Earner / Solicitor",
+      "responsibilities": [
+        "Log time entries and disbursements against active matters.",
+        "Record client communications and upload document references.",
+        "Track court dates and compliance deadlines.",
+        "Provide day-to-day usability feedback during rollout."
+      ]
+    },
+    {
+      "role": "Legal Secretary / Support Staff",
+      "responsibilities": [
+        "Create and maintain client and matter records.",
+        "Manage document references and correspondence logs.",
+        "Generate billing summaries for review by fee earners.",
+        "Monitor the court date calendar and issue reminders."
+      ]
+    },
+    {
+      "role": "Product / Delivery Team",
+      "responsibilities": [
+        "Author and maintain the project charter and functional specification.",
+        "Implement the single-file HTML/CSS/JS application to specification.",
+        "Conduct quality assurance across all five core feature modules.",
+        "Deliver a tested, documented artefact ready for immediate use."
+      ]
+    }
+  ],
+  "success_criteria": [
+    "The deliverable is a single self-contained HTML file with all CSS and JavaScript inline; no external CDN dependencies, backend calls, or asset files are required at runtime.",
+    "All five core modules are fully operational: case tracking, document management, time tracking and billing, client communication logs, and court date tracking.",
+    "Data entered by users persists across page reloads and browser restarts via localStorage with no data loss under normal operation.",
+    "The application renders and functions correctly when served from a sub-path URL (e.g. /tools/case-manager/index.html) without any broken references.",
+    "A non-technical solicitor can create a new matter, log a time entry, and record a court date within 5 minutes of opening the file, with no external documentation required.",
+    "A clearly visible help or 'How to Use' section is embedded on the page and covers all five core features.",
+    "The billing summary view is printable via the browser's native print function and produces a clean, client-ready output.",
+    "The application uses Irish legal terminology throughout (e.g. 'matter', 'solicitor', 'counsel', 'court sitting') and reflects Irish workflow conventions."
+  ],
+  "constraints": [
+    "The output must be a single HTML file; multi-file builds with separate .js or .css assets are not permitted.",
+    "No external JavaScript or CSS libraries may be loaded from a CDN at runtime; all code must be self-contained within the HTML file.",
+    "No external database, backend API, or authentication system may be used or depended upon.",
+    "The tool must function correctly when served at a path URL; hardcoded root-relative asset paths are prohibited.",
+    "Actual binary file storage is out of scope; document management covers metadata, file names, dates, and notes only.",
+    "The application must not require installation, compilation, or a build step by the end user.",
+    "PDF generation is out of scope for the MVP; billing output is a formatted on-screen summary with browser print support."
+  ],
+  "assumptions": [
+    {
+      "assumption": "Users have access to a modern evergreen browser (Chrome, Firefox, Safari, Edge).",
+      "default": "Assume yes; no legacy IE support or compatibility shims will be implemented."
+    },
+    {
+      "assumption": "localStorage is available and not blocked by the browser or hosting environment.",
+      "default": "Assume yes; localStorage is the sole persistence mechanism for all application data."
+    },
+    {
+      "assumption": "The firm operates under Irish legal terminology and workflows (e.g. 'solicitor', 'matter', 'counsel', 'court sitting').",
+      "default": "Assume yes; UI copy, field labels, and workflows will reflect Irish legal conventions throughout."
+    },
+    {
+      "assumption": "No multi-user or concurrent access requirement exists for the MVP.",
+      "default": "Assume single-user, single-device usage; no data sync, conflict resolution, or user accounts are needed."
+    },
+    {
+      "assumption": "Actual file/document binary storage is out of scope.",
+      "default": "Assume yes; document management means recording file names, dates, types, and free-text notes only \u2014 not storing binary content."
+    },
+    {
+      "assumption": "Billing output is a human-readable summary or printable view rather than a machine-readable invoice format.",
+      "default": "Assume yes; a formatted on-screen billing summary with browser print support is sufficient for the MVP."
+    },
+    {
+      "assumption": "The tool will be used by a single law firm at a time with no need to isolate data between multiple firms.",
+      "default": "Assume yes; all localStorage data belongs to a single firm instance per browser profile; multi-tenancy is out of scope."
+    },
+    {
+      "assumption": "The hosting environment can serve a static HTML file; no Node.js, PHP, or other server-side runtime is available.",
+      "default": "Assume yes; the application is designed to run entirely in the browser with zero server-side requirements."
+    }
+  ]
+}

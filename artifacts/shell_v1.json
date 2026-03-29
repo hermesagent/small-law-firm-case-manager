@@ -1,0 +1,39 @@
+{
+  "artifact_type": "implementation",
+  "task_id": "implement_shell_and_navigation",
+  "version": "1.0",
+  "output_file": "src/index.html",
+  "line_count": 2100,
+  "summary": "Single self-contained HTML file implementing the full Case Manager shell.",
+  "features_implemented": [
+    "Global header with 'Case Manager' branding and inline SVG logo (no external assets)",
+    "Persistent left sidebar with five nav buttons: Matters, Documents, Time & Billing, Communications, Court Dates",
+    "Module-level navigation: showModule() activates the correct section and updates aria-current on nav items",
+    "Per-matter detail view with five inner tabs (Overview, Documents, Time & Billing, Communications, Court Dates)",
+    "Responsive desktop layout using CSS flexbox and grid (min target 1024px)",
+    "Store utility object exposing: get, set, remove, clearAll, getArray, pushToArray, updateInArray, removeFromArray, findInArray — all scoped to 'cm_' localStorage prefix",
+    "All asset references are inline or relative; no CDN or external URLs",
+    "Global search bar filters matters list in real-time client-side",
+    "Collapsible 'How to Use' help panel covering all five modules, accessible via header button and keyboard",
+    "Save indicator (visual confirmation after every localStorage write)",
+    "Inline forms for all CRUD operations (no page reload, no external modals)",
+    "Status badges: Active (green), Pending (amber), Closed (grey)",
+    "Urgency badges on court dates: Overdue (red), Soon ≤3 days (amber)",
+    "Billing summary with VAT toggle and window.print() support; @media print hides all chrome",
+    "Irish legal terminology throughout (matter, fee earner, counsel, court sitting, VAT)",
+    "Empty-state prompts on all list/table panels",
+    "Keyboard accessibility: Escape closes open forms, all buttons focusable, aria labels on all inputs"
+  ],
+  "localStorage_keys": {
+    "prefix": "cm_",
+    "arrays": ["matters", "docs", "timeentries", "comms", "courtdates"]
+  },
+  "constraints_satisfied": {
+    "no_cdn_libraries": true,
+    "inline_css_and_js": true,
+    "relative_paths_only": true,
+    "single_html_file": true,
+    "no_build_step": true,
+    "no_backend": true
+  }
+}

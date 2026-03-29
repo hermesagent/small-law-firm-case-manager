@@ -1,0 +1,15 @@
+{
+  "artifact_type": "persona_selection",
+  "version": "1.0",
+  "selected_personas": [
+    "domain_researcher",
+    "ux_designer",
+    "data_modeler"
+  ],
+  "rationale": {
+    "domain_researcher": "Brief explicitly targets Irish solicitors, requiring knowledge of Irish court systems, Law Society of Ireland norms, GDPR/data protection obligations, and local legal workflow conventions.",
+    "ux_designer": "Primary users are practising solicitors \u2014 non-developers managing cases under time pressure \u2014 who need intuitive, task-focused UI flows for billing, court dates, and client logs.",
+    "data_modeler": "The tool has interlocking entities (clients, cases, documents, time entries, invoices, court dates, communication logs) whose relationships must be clearly modelled before development begins."
+  },
+  "coordinator_notes": "Build a self-contained single-file HTML/CSS/JS case manager pitched at small Irish law firms replacing Word/folder/email chaos. All state lives in localStorage \u2014 no backend. Domain researcher should surface Irish-specific legal workflow context (court terminology, VAT on legal fees, GDPR retention rules). Data modeler defines the entity schema before the developer writes a line. UX designer should prioritise a clean dashboard view and fast data-entry flows, since solicitors bill by the minute and cannot afford slow tooling. Keep scope tight: five core modules (cases, documents, time+billing, comms log, court dates) with clear in-page instructions."
+}

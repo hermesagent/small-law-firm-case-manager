@@ -1,0 +1,100 @@
+{
+  "artifact_type": "charter",
+  "version": "1.0",
+  "title": "Small Law Firm Case Manager \u2013 Clio-lite for Irish Solicitors",
+  "vision": "Deliver a lightweight, self-contained web-based case management tool tailored to the workflows of small Irish solicitor firms, eliminating reliance on ad-hoc Word documents, shared folders, and email threads by consolidating case tracking, document management, time and billing, client communications, and court date scheduling into a single, zero-infrastructure HTML application.",
+  "objectives": [
+    "Build a fully self-contained single-page HTML/CSS/JS application requiring no backend, database, or authentication infrastructure.",
+    "Implement core case tracking functionality allowing solicitors to create, update, and close matters with associated metadata.",
+    "Provide document management capability enabling file references and notes to be attached to individual cases.",
+    "Deliver integrated time tracking and billing features so fee earners can log time entries and generate summary invoices per matter.",
+    "Include a client communication log per case to record calls, emails, and meeting notes in chronological order.",
+    "Implement a court date and deadline tracker with visual calendar or list view to surface upcoming obligations.",
+    "Ensure the application works correctly when served as a static file at any path URL (relative asset references only).",
+    "Embed clear, contextual usage instructions directly within the page to minimise onboarding friction.",
+    "Deliver the complete artefact within the $0.50 USD budget and 300-second execution timeout."
+  ],
+  "stakeholders": [
+    {
+      "role": "Product Manager",
+      "responsibilities": [
+        "Author and maintain the project charter.",
+        "Define acceptance criteria and prioritise feature scope.",
+        "Coordinate handoff between planning, engineering, and QA agents."
+      ]
+    },
+    {
+      "role": "Software Engineer / Builder Agent",
+      "responsibilities": [
+        "Implement the single-file HTML/CSS/JS application.",
+        "Ensure all data persists to localStorage so state survives page reloads.",
+        "Validate the file runs correctly when opened from a path URL in a static server context.",
+        "Embed inline usage instructions within the UI."
+      ]
+    },
+    {
+      "role": "QA / Reviewer Agent",
+      "responsibilities": [
+        "Verify all five core feature areas function correctly.",
+        "Confirm no external network requests are made at runtime.",
+        "Check that usage instructions are present, accurate, and readable."
+      ]
+    },
+    {
+      "role": "Small Irish Solicitor Firm (End User)",
+      "responsibilities": [
+        "Provide domain feedback on legal workflow alignment.",
+        "Adopt and use the tool to manage active matters and client interactions."
+      ]
+    }
+  ],
+  "success_criteria": [
+    "The deliverable is a single self-contained HTML file with all CSS and JavaScript inline or embedded; no external CDN or asset dependencies are required at runtime.",
+    "All five core modules are operational: case tracking, document management, time tracking & billing, client communication logs, and court date tracking.",
+    "Data entered by the user persists across page reloads via localStorage without any server-side component.",
+    "The application renders correctly and is fully functional when served from a sub-path URL (e.g. /tools/case-manager/index.html).",
+    "A clearly visible 'How to Use' or equivalent help section is embedded on the page.",
+    "The total AI compute cost to produce the artefact does not exceed $0.50 USD.",
+    "The artefact is produced within 300 seconds of task initiation.",
+    "A non-technical solicitor can begin creating cases and logging time within 5 minutes of opening the file with no external documentation."
+  ],
+  "constraints": [
+    "Maximum AI budget: $0.50 USD total across all agents in this pipeline.",
+    "Execution must complete within 300 seconds (5 minutes).",
+    "No external database, backend API, or authentication system may be used or assumed.",
+    "No external JavaScript or CSS libraries may be loaded from a CDN at runtime; all code must be self-contained.",
+    "The output must be a single HTML file; multi-file builds (e.g. separate .js or .css files) are not permitted.",
+    "The tool must function correctly when served at a path URL, meaning no hardcoded root-relative asset paths.",
+    "The application must not require installation, compilation, or a build step by the end user."
+  ],
+  "assumptions": [
+    {
+      "assumption": "Users have access to a modern evergreen browser (Chrome, Firefox, Safari, Edge).",
+      "default": "Assume yes; no legacy IE or compatibility shims will be implemented."
+    },
+    {
+      "assumption": "localStorage is available and not blocked by the browser or hosting environment.",
+      "default": "Assume yes; localStorage will be the sole persistence mechanism."
+    },
+    {
+      "assumption": "The firm operates under Irish legal terminology and workflows (e.g. 'solicitor', 'matter', 'counsel').",
+      "default": "Assume yes; UI copy and field labels will use Irish legal conventions."
+    },
+    {
+      "assumption": "No multi-user or concurrent access requirement exists for the MVP.",
+      "default": "Assume single-user, single-device usage; no sync or conflict resolution is needed."
+    },
+    {
+      "assumption": "Actual file/document binary storage is out of scope; document management means metadata and notes only.",
+      "default": "Assume yes; only document names, dates, and notes will be stored, not binary file content."
+    },
+    {
+      "assumption": "Billing output is a human-readable summary or printable view, not a machine-readable invoice format (e.g. no PDF generation required).",
+      "default": "Assume yes; a formatted on-screen billing summary with browser print support is sufficient."
+    },
+    {
+      "assumption": "The tool will be used by a single law firm at a time; no multi-tenancy or data isolation between firms is needed.",
+      "default": "Assume yes; all data belongs to a single firm instance per browser profile."
+    }
+  ]
+}

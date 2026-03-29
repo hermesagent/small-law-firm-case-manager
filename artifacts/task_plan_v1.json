@@ -1,0 +1,384 @@
+{
+  "artifact_type": "task_plan",
+  "version": "1.0",
+  "title": "Small Law Firm Case Manager \u2013 Implementation Phase Task Plan",
+  "rationale": "This plan breaks down the full implementation of a self-contained single-file HTML/CSS/JS Irish solicitor case management tool into discrete, role-assigned, dependency-ordered tasks. It covers architecture design, all five core modules, localStorage persistence, print/billing support, in-page help, Irish legal terminology, sub-path URL compatibility, and QA validation \u2014 ensuring the deliverable meets every stated requirement and success criterion without any backend, CDN, or build step.",
+  "tasks": [
+    {
+      "id": "plan-task-1",
+      "task_type": "architecture_design",
+      "objective": "Define the overall single-file HTML/CSS/JS architecture: page layout skeleton, navigation model (tab-based SPA), localStorage data schema for all five modules (matters, documents, time entries, communications, court dates), and module interaction contracts. Document Irish legal terminology mappings (matter, solicitor, counsel, court sitting, fee earner) to be used consistently throughout.",
+      "assigned_role": "engineering",
+      "dependency_ids": [],
+      "priority": 1,
+      "constraints": {
+        "no_external_dependencies": true,
+        "single_html_file": true,
+        "no_build_step": true
+      },
+      "artifact_targets": [
+        "architecture_spec"
+      ]
+    },
+    {
+      "id": "plan-task-2",
+      "task_type": "implement_shell_and_navigation",
+      "objective": "Implement the base HTML shell with inline CSS and JavaScript. Build a tab/section navigation system for the five modules, a global header displaying the application name ('Case Manager'), and a responsive layout suitable for desktop use by non-technical solicitors. Ensure all asset references are relative so the file functions at any sub-path URL. Initialise the localStorage read/write utility functions used by all modules.",
+      "assigned_role": "engineering",
+      "dependency_ids": [
+        "plan-task-1"
+      ],
+      "priority": 2,
+      "constraints": {
+        "no_cdn_libraries": true,
+        "relative_paths_only": true,
+        "inline_css_and_js": true
+      },
+      "artifact_targets": [
+        "html_file_scaffold"
+      ]
+    },
+    {
+      "id": "plan-task-3",
+      "task_type": "implement_feature",
+      "objective": "Implement the Case Tracking module. Allow solicitors to create, view, edit, and close matters. Each matter must capture: client name, case type (dropdown with Irish legal categories), status (Open/Active/Closed/Archived), assigned fee earner, matter reference number (auto-generated), date opened, and free-text notes. List view must support filtering by status and fee earner. All data persisted to localStorage.",
+      "assigned_role": "engineering",
+      "dependency_ids": [
+        "plan-task-2"
+      ],
+      "priority": 3,
+      "constraints": {
+        "irish_terminology": true,
+        "localStorage_only": true
+      },
+      "artifact_targets": [
+        "html_file_case_tracking_module"
+      ]
+    },
+    {
+      "id": "plan-task-4",
+      "task_type": "implement_feature",
+      "objective": "Implement the Document Management module. Against each matter, allow solicitors to record document metadata entries: file name, document type, version number, date added, and free-text notes. No binary file upload or storage is required. Provide add, edit, and delete functionality. Display documents in a chronological list per matter. All data persisted to localStorage.",
+      "assigned_role": "engineering",
+      "dependency_ids": [
+        "plan-task-3"
+      ],
+      "priority": 4,
+      "constraints": {
+        "no_binary_storage": true,
+        "metadata_only": true,
+        "localStorage_only": true
+      },
+      "artifact_targets": [
+        "html_file_document_module"
+      ]
+    },
+    {
+      "id": "plan-task-5",
+      "task_type": "implement_feature",
+      "objective": "Implement the Time Tracking and Billing module. Allow fee earners to log time entries against a matter with: date, duration (hours/minutes), description, fee earner name, and hourly rate. Produce a formatted on-screen billing summary per matter showing itemised entries, subtotals, VAT (23% Irish standard rate), and a total. Ensure the billing summary view triggers a clean, client-ready output via the browser's native print function (CSS @media print). PDF generation is explicitly out of scope.",
+      "assigned_role": "engineering",
+      "dependency_ids": [
+        "plan-task-3"
+      ],
+      "priority": 4,
+      "constraints": {
+        "no_pdf_generation": true,
+        "browser_print_support": true,
+        "irish_vat_rate": "23%",
+        "localStorage_only": true
+      },
+      "artifact_targets": [
+        "html_file_billing_module"
+      ]
+    },
+    {
+      "id": "plan-task-6",
+      "task_type": "implement_feature",
+      "objective": "Implement the Client Communication Log module. Against each matter, allow solicitors to record communication entries with: type (Call / Email / Letter / Meeting / Other), date and time, direction (Inbound/Outbound), contact name, and a free-text note. Display entries in strict chronological order to maintain a complete audit trail. Provide add, edit, and delete functions. All data persisted to localStorage.",
+      "assigned_role": "engineering",
+      "dependency_ids": [
+        "plan-task-3"
+      ],
+      "priority": 4,
+      "constraints": {
+        "chronological_order": true,
+        "localStorage_only": true
+      },
+      "artifact_targets": [
+        "html_file_communications_module"
+      ]
+    },
+    {
+      "id": "plan-task-7",
+      "task_type": "implement_feature",
+      "objective": "Implement the Court Date and Deadline Tracker module. Allow solicitors to add upcoming events against a matter: event type (Court Sitting / Hearing / Filing Deadline / Statutory Limit / Other), date, time, venue/court name, and notes. Provide a global calendar or sorted list view surfacing all upcoming events across all matters within the next 30, 60, and 90 days. Overdue items must be visually highlighted. All data persisted to localStorage. Use Irish terminology (court sitting, counsel appearance) throughout.",
+      "assigned_role": "engineering",
+      "dependency_ids": [
+        "plan-task-3"
+      ],
+      "priority": 4,
+      "constraints": {
+        "irish_terminology": true,
+        "upcoming_view_required": true,
+        "overdue_highlighting": true,
+        "localStorage_only": true
+      },
+      "artifact_targets": [
+        "html_file_court_dates_module"
+      ]
+    },
+    {
+      "id": "plan-task-8",
+      "task_type": "implement_feature",
+      "objective": "Implement the in-page 'How to Use' help section. This section must be clearly visible (accessible from main navigation or a persistent help button), written in plain English for non-technical solicitors, and cover all five core modules with step-by-step instructions: (1) creating a new matter, (2) adding document references, (3) logging time and generating a billing summary, (4) recording client communications, (5) adding court dates and viewing the upcoming events list. Target: a solicitor can complete key tasks within 5 minutes of first opening the file.",
+      "assigned_role": "engineering",
+      "dependency_ids": [
+        "plan-task-3",
+        "plan-task-4",
+        "plan-task-5",
+        "plan-task-6",
+        "plan-task-7"
+      ],
+      "priority": 5,
+      "constraints": {
+        "plain_language": true,
+        "covers_all_five_modules": true,
+        "embedded_in_page": true
+      },
+      "artifact_targets": [
+        "html_file_help_section"
+      ]
+    },
+    {
+      "id": "plan-task-9",
+      "task_type": "implement_localStorage_persistence",
+      "objective": "Audit and harden all localStorage read/write operations across every module. Implement: graceful handling of storage quota errors with user-facing warnings, safe JSON parse with fallback to empty state, a data export function (download all data as JSON) and import function (restore from JSON file) accessible from a Settings or Utility panel. Verify that all data survives page reload and browser restart with zero data loss under normal operation.",
+      "assigned_role": "engineering",
+      "dependency_ids": [
+        "plan-task-3",
+        "plan-task-4",
+        "plan-task-5",
+        "plan-task-6",
+        "plan-task-7"
+      ],
+      "priority": 5,
+      "constraints": {
+        "no_server_calls": true,
+        "error_handling_required": true
+      },
+      "artifact_targets": [
+        "html_file_persistence_layer"
+      ]
+    },
+    {
+      "id": "plan-task-10",
+      "task_type": "implement_print_styles",
+      "objective": "Implement comprehensive CSS @media print styles. The billing summary must produce a clean, professional, client-ready printed output with: firm branding placeholder, matter details, itemised time entries, totals, and VAT. Navigation, sidebars, action buttons, and help panels must be hidden from print output. Test print preview in at least two major browsers (Chrome, Firefox).",
+      "assigned_role": "engineering",
+      "dependency_ids": [
+        "plan-task-5"
+      ],
+      "priority": 5,
+      "constraints": {
+        "css_media_print_only": true,
+        "no_pdf_library": true
+      },
+      "artifact_targets": [
+        "html_file_print_styles"
+      ]
+    },
+    {
+      "id": "plan-task-11",
+      "task_type": "integration_and_assembly",
+      "objective": "Assemble all modules, persistence layer, help section, and print styles into the final single self-contained HTML file. Verify: (a) no external CDN or asset references exist, (b) all paths are relative, (c) the file opens correctly from a sub-path URL such as /tools/case-manager/index.html, (d) all inline CSS and JS are valid and minification is not required for correctness, (e) the file size is reasonable for browser loading. Produce the final deliverable: case-manager.html.",
+      "assigned_role": "engineering",
+      "dependency_ids": [
+        "plan-task-8",
+        "plan-task-9",
+        "plan-task-10"
+      ],
+      "priority": 6,
+      "constraints": {
+        "single_html_file_output": true,
+        "no_external_dependencies": true,
+        "sub_path_url_compatible": true
+      },
+      "artifact_targets": [
+        "final_html_deliverable"
+      ]
+    },
+    {
+      "id": "plan-task-12",
+      "task_type": "write_tests",
+      "objective": "Define and execute a manual QA test plan covering: (1) all five module CRUD operations with data verified in localStorage, (2) data persistence across page reload and simulated browser restart, (3) billing summary print preview producing clean output, (4) sub-path URL serving compatibility (open file from /tools/case-manager/index.html path), (5) no broken references or external network requests (verify via browser DevTools Network tab), (6) Irish terminology audit across all UI labels and messages, (7) 5-minute onboarding test with the help section only.",
+      "assigned_role": "qa",
+      "dependency_ids": [
+        "plan-task-11"
+      ],
+      "priority": 7,
+      "constraints": {
+        "no_automated_test_framework_required": true,
+        "covers_all_acceptance_criteria": true
+      },
+      "artifact_targets": [
+        "qa_test_report"
+      ]
+    },
+    {
+      "id": "plan-task-13",
+      "task_type": "bug_fix_and_polish",
+      "objective": "Triage and resolve all defects identified in the QA test report. Apply UX polish: consistent spacing, colour scheme appropriate for a legal professional tool, clear form validation messages, empty-state prompts for each module, and accessible contrast ratios. Re-run the QA checklist to confirm all issues are resolved and all success criteria are met.",
+      "assigned_role": "engineering",
+      "dependency_ids": [
+        "plan-task-12"
+      ],
+      "priority": 8,
+      "constraints": {
+        "accessibility_contrast": true,
+        "professional_ui": true
+      },
+      "artifact_targets": [
+        "final_html_deliverable"
+      ]
+    },
+    {
+      "id": "plan-task-14",
+      "task_type": "acceptance_review",
+      "objective": "Conduct final PM acceptance review against every requirement and success criterion in the PRD and project charter. Verify: single HTML file deliverable exists, all five modules operational, Irish terminology used throughout, help section covers all modules, billing summary is printable, data persists via localStorage, no external dependencies, sub-path URL compatibility confirmed, and the 5-minute onboarding criterion is achievable. Sign off or raise a final remediation task.",
+      "assigned_role": "pm",
+      "dependency_ids": [
+        "plan-task-13"
+      ],
+      "priority": 9,
+      "constraints": {
+        "sign_off_required": true
+      },
+      "artifact_targets": [
+        "acceptance_sign_off"
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from_id": "plan-task-1",
+      "to_id": "plan-task-2",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-2",
+      "to_id": "plan-task-3",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-3",
+      "to_id": "plan-task-4",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-3",
+      "to_id": "plan-task-5",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-3",
+      "to_id": "plan-task-6",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-3",
+      "to_id": "plan-task-7",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-4",
+      "to_id": "plan-task-8",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-5",
+      "to_id": "plan-task-8",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-6",
+      "to_id": "plan-task-8",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-7",
+      "to_id": "plan-task-8",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-4",
+      "to_id": "plan-task-9",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-5",
+      "to_id": "plan-task-9",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-6",
+      "to_id": "plan-task-9",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-7",
+      "to_id": "plan-task-9",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-5",
+      "to_id": "plan-task-10",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-8",
+      "to_id": "plan-task-11",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-9",
+      "to_id": "plan-task-11",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-10",
+      "to_id": "plan-task-11",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-11",
+      "to_id": "plan-task-12",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-12",
+      "to_id": "plan-task-13",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-13",
+      "to_id": "plan-task-14",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-1",
+      "to_id": "plan-task-3",
+      "type": "informs"
+    },
+    {
+      "from_id": "plan-task-1",
+      "to_id": "plan-task-9",
+      "type": "informs"
+    },
+    {
+      "from_id": "plan-task-12",
+      "to_id": "plan-task-14",
+      "type": "informs"
+    }
+  ]
+}
